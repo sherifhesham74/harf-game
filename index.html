@@ -60,6 +60,7 @@ background:var(--c,#1e88e5);box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transf
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#ffd54f;color:#4e342e;border-radius:24px;padding:12px 20px;font-weight:800;font-size:22px;z-index:20;box-shadow:0 6px 0 #0003;animation:pop .5s}
 table{width:100%;background:#fff;border-radius:18px;border-collapse:collapse;font-size:20px}td,th{padding:8px;text-align:center;border-bottom:1px solid #eee}
 #app.en .word,#app.en .opt{text-transform:capitalize}#app.en .tiles{direction:ltr}footer{text-align:center;font-weight:800;font-size:15px;color:#01579b;padding:14px 10px max(18px,env(safe-area-inset-bottom));line-height:1.8}footer b{color:#c62828}
+.cand{font:inherit;font-weight:800;font-size:20px;border:3px solid #90a4ae;background:#fff;color:var(--ink);border-radius:14px;padding:8px 12px;margin:4px;direction:ltr;cursor:pointer}.cand.on{background:#a5d6a7;border-color:#2e7d32}
 .mini{font-size:.55em;font-weight:600;display:block}
 </style></head>
 <body>
@@ -145,10 +146,16 @@ ${Object.entries(LV).map(([l,v])=>`<button class="btn" style="--c:${v.c}" onclic
 function groups(k,l){const v=LV[l],c=Math.ceil(L.length/v.n);$.innerHTML=`<div class="top">${back(`diff('${k}')`)}</div><h1>${v.ic} ${v.t}</h1><div class="sub">اختر المجموعة</div>
 ${Array.from({length:c},(_,g)=>`<button class="btn" style="--c:${v.c}" onclick="start('${k}','${l}',${g})">المجموعة ${g+1} ${stars(LANG+"-"+k+"-"+l+"-"+g)}<span class="mini">${L.slice(g*v.n,g*v.n+v.n).map(x=>x.l).join(" ")}</span></button>`).join("")}`}
 // ===== تعلّم الحروف =====
-function lvl1(i){ if(i==null){$.innerHTML=`<div class="top">${back()}</div><h1>📚 اختر حرفاً</h1><div class="grid">${L.map((d,k)=>`<button class="btn" style="--c:hsl(${k*13},70%,50%)" onclick="lvl1(${k})">${d.l}</button>`).join("")}</div>`;return}
+const tabs=a=>LANG=="en"?`<div class="row"><button class="btn" style="--c:${a?"#2e7d32":"#90a4ae"}" onclick="lvl1()">📚 الحروف</button><button class="btn" style="--c:${a?"#90a4ae":"#c62828"};font-size:clamp(16px,4.5vw,22px)" onclick="tune()">🔊 اسمع نطق الحروف بطرق مختلفة</button></div>`:"";
+function lvl1(i){ if(i==null){$.innerHTML=`<div class="top">${back()}</div>${tabs(1)}<h1>📚 اختر حرفاً</h1><div class="grid">${L.map((d,k)=>`<button class="btn" style="--c:hsl(${k*13},70%,50%)" onclick="lvl1(${k})">${d.l}</button>`).join("")}</div>`;return}
 const d=L[i];$.innerHTML=`<div class="top">${back("lvl1()")}</div><div class="card"><div class="letter">${d.big||d.l}</div>${pic(d)}<div class="word">${d.w}</div>${d.m?`<div class="sub">${d.m}</div>`:""}</div>
 <div class="row"><button class="btn" style="--c:#ef6c00" onclick="sl(L[${i}])">🔊 الحرف</button><button class="btn" style="--c:#43a047" onclick="sw(L[${i}])">🔊 الكلمة</button></div>
 <div class="row"><button class="btn" onclick="lvl1(${(i+L.length-1)%L.length})">▶ السابق</button><button class="btn" onclick="lvl1(${(i+1)%L.length})">التالي ◀</button></div>`}
+// ===== اسمع نطق الحروف بطرق مختلفة (انجليزي): اختار الشكل اللي نطقه صح على جهازك =====
+const LT={A:["eigh","ay","aye","eh"],B:["bee","be","B"],C:["see","sea","C"],D:["dee","D","dea"],E:["ee","E","eee"],F:["F","eff","ef","ehf"],G:["jee","G","gee"],H:["aitch","ech","H"],I:["eye","aye","I"],J:["jay","jey","J"],K:["kay","kei","K"],L:["ell","el","L"],M:["em","M","emm"],N:["en","N","enn"],O:["oh","owe","O"],P:["pee","P","pea"],Q:["queue","cue","kew","Q"],R:["are","ar","R"],S:["ess","es","S"],T:["tee","tea","T"],U:["you","yu","ewe","U"],V:["vee","V","vea"],W:["double you","double-u","dubya","W"],X:["ex","eks","X"],Y:["why","wye","Y"],Z:["zee","zed","Z"]};
+function tune(){const o=ov();$.innerHTML=`<div class="top">${back()}</div>${tabs(0)}<h1>🔊 نطق الحروف</h1><div class="sub">دوس على أي شكل واسمعه. اللي نطقه صح سيبه <b>أخضر</b>، وبيتحفظ على جهازك.</div>
+${Object.entries(LT).map(([l,c])=>`<div class="card" style="padding:8px;border-width:3px"><span class="letter" style="font-size:48px;display:inline-block;width:70px">${l}</span>${c.map(x=>`<button class="cand ${(o[l]||LE.find(e=>e.l==l).lt)==x?"on":""}" data-l="${l}" data-t="${x}">🔊 ${x}</button>`).join("")}</div>`).join("")}`;
+ $.querySelectorAll(".cand").forEach(b=>b.onclick=()=>{const l=b.dataset.l,x=b.dataset.t;speak(x,"en-US");const m=ov();m[l]=x;try{localStorage.setItem("harf-say",JSON.stringify(m))}catch(e){}$.querySelectorAll('.cand[data-l="'+l+'"]').forEach(y=>y.classList.remove("on"));b.classList.add("on")})}
 // ===== محرّك التمارين =====
 let G;function start(kind,l,g){const v=LV[l],pool=l=="h"?L.slice():L.slice(g*v.n,g*v.n+v.n);G={kind,l,g,lv:v,pool,q:0,s:0,run:0,ord:v.rand?sh(pool):pool,n:pool.length};next()}
 function next(){ if(G.q>=G.n){const r=G.s/G.n,st=r>.8?3:r>.5?2:1,k=`${LANG}-${G.kind}-${G.l}-${G.g}`;S.played++;S.best[k]=Math.max(S.best[k]||0,st);if(G.l=="h")S.hardDone=true;save();
@@ -182,7 +189,6 @@ function parents(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;if(prompt(`
  $.innerHTML=`<div class="top">${back("main()")}</div><h1>👨‍👩‍👧 ركن الأهل</h1><div class="card"><div class="word">⭐ النجوم: ${S.stars}</div><div class="word">🎮 جولات مكتملة: ${S.played}</div><div class="word">📅 أيام اللعب: ${S.days.length}</div></div>
  <div class="card"><div class="word">أكتر حروف محتاجة تدريب</div>${m.length?`<table>${m.map(([l,n])=>`<tr><td style="font-size:36px">${l}</td><td>${([...LA,...LE].find(x=>x.l==l)||{}).w}</td><td>${n} مرة</td></tr>`).join("")}</table>`:"<p>لسه مفيش أخطاء 👏</p>"}</div>
  <p class="sub">التطبيق بدون إعلانات، والبيانات محفوظة على هذا الجهاز فقط.</p>
- <button class="btn sm" style="--c:#00897b" onclick="location.href='speech-test.html'">🔧 ضبط نطق الحروف الإنجليزية</button>
  <button class="btn sm" style="--c:#c62828" onclick="if(confirm('مسح كل التقدّم؟')){localStorage.removeItem(KEY);location.reload()}">🗑 مسح التقدّم</button>`}
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 main();
