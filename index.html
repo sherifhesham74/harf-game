@@ -59,13 +59,13 @@ background:var(--c,#1e88e5);box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transf
 .mas{display:flex;align-items:center;gap:10px;width:100%}.mas b{font-size:64px;animation:fl 3s ease-in-out infinite}.bub{background:#fff;border-radius:22px;padding:10px 14px;font-weight:800;font-size:clamp(18px,5vw,24px);flex:1;box-shadow:0 4px 0 #0002;position:relative}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#ffd54f;color:#4e342e;border-radius:24px;padding:12px 20px;font-weight:800;font-size:22px;z-index:20;box-shadow:0 6px 0 #0003;animation:pop .5s}
 table{width:100%;background:#fff;border-radius:18px;border-collapse:collapse;font-size:20px}td,th{padding:8px;text-align:center;border-bottom:1px solid #eee}
-.mini{font-size:.55em;font-weight:600;display:block}
+#app.en .word,#app.en .opt{text-transform:capitalize}#app.en .tiles{direction:ltr}.mini{font-size:.55em;font-weight:600;display:block}
 </style></head>
 <body>
 <span class="fl" style="top:8%;right:4%">☁️</span><span class="fl" style="top:30%;left:3%;animation-delay:-2s">🎈</span><span class="fl" style="bottom:12%;right:5%;animation-delay:-4s">🦋</span>
 <div id="app"></div>
 <script>
-const L=[
+const LA=[
 ["أ","أرنب","🐰","arnb","ارنب"],["ب","بطة","🦆","duck"],["ت","تفاحة","🍎","apple"],["ث","ثعبان","🐍","snake"],
 ["ج","جمل","🐪","camel"],["ح","حصان","🐴","horse"],["خ","خروف","🐑","sheep"],["د","دجاجة","🐔"],
 ["ذ","ذئب","🐺","","","ذال"],["ر","رمان","🔴"],["ز","زرافة","🦒"],["س","سمكة","🐟"],["ش","شمس","☀️"],
@@ -73,13 +73,20 @@ const L=[
 ["غ","غراب","🐦"],["ف","فيل","🐘"],["ق","قلم","✏️"],["ك","كتاب","📖"],["ل","ليمون","🍋"],
 ["م","مرأة","🪞","","","ميم"],["ن","نسر","🦅"],["ه","هرم","🔺"],["و","وردة","🌹"],["ي","يمامة","🕊️"]
 ].map(([l,w,e,f,s,ls])=>({l,w,e,f:f||w,s:s||w,ls:ls||l}));
+// ===== الإنجليزي: الصور إيموجي، والنطق من المتصفح (لو حطيت ملفات en-*.mp3 في assets هتستخدمها) =====
+const LE=[["A","apple","🍎","eigh","أ","تفاحة"],["B","ball","⚽","bee","ب","كرة"],["C","cat","🐱","see","س","قطة"],["D","dog","🐶","dee","د","كلب"],["E","elephant","🐘","ee","إي","فيل"],["F","fish","🐟","F","ف","سمكة"],["G","grapes","🍇","jee","ج","عنب"],["H","hat","🎩","aitch","هـ","قبعة"],["I","ice","🧊","eye","آي","ثلج"],["J","juice","🧃","jay","ج","عصير"],["K","kite","🪁","kay","ك","طائرة ورقية"],["L","lion","🦁","ell","ل","أسد"],["M","monkey","🐒","em","م","قرد"],["N","nest","🪺","en","ن","عش"],["O","orange","🍊","oh","أو","برتقالة"],["P","pizza","🍕","pee","ب","بيتزا"],["Q","queen","👑","queue","ك","ملكة"],["R","rabbit","🐰","are","ر","أرنب"],["S","sun","☀️","ess","س","شمس"],["T","tree","🌳","tee","ت","شجرة"],["U","umbrella","☂️","you","يو","مظلة"],["V","van","🚐","vee","ڤ","سيارة نقل"],["W","whale","🐳","double you","و","حوت"],["X","xylophone","🎶","ex","إكس","إكسيليفون"],["Y","yacht","⛵","why","واي","يخت"],["Z","zebra","🦓","zed","ز","حمار وحشي"]]
+.map(([l,w,e,n,ar,m])=>({l,w,e,f:"en-"+w,s:"en-"+w,ls:"en-"+l,lt:n,st:w,lg:"en-US",m,big:l+" "+l.toLowerCase()}));
+let L=LA,LANG="ar";
 const $=document.getElementById("app");
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const rnd=a=>a[Math.random()*a.length|0];
 let ac;function tone(f,d,t="sine"){try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const good=()=>{new Audio("assets/right.mp3").play().catch(()=>{tone(660,.15);setTimeout(()=>tone(880,.25),150)})},badS=()=>{new Audio("assets/wrong.mp3").play().catch(()=>tone(180,.3,"square"))};
-function say(file,text){const a=new Audio("assets/"+file+".mp3");a.play().catch(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text||file);u.lang="ar-SA";u.rate=.8;speechSynthesis.speak(u)}catch(e){}})}
-const sl=d=>say(d.ls,d.l),sw=d=>say(d.s,d.w);
+// سرعة النطق (1 = عادي، كل ما يقلّ يبقى أبطأ) وتأخير بسيط قبل النطق بالملي ثانية
+const RATE={"en-US":.5,"ar-SA":.8},DELAY={"en-US":400,"ar-SA":0};
+function say(file,text,lg){lg=lg||"ar-SA";const a=new Audio("assets/"+file+".mp3");a.play().catch(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text||file);u.lang=lg;u.rate=RATE[lg];setTimeout(()=>speechSynthesis.speak(u),DELAY[lg])}catch(e){}})}
+const ov=()=>{try{return JSON.parse(localStorage.getItem("harf-say"))||{}}catch(e){return{}}};
+const sl=d=>say(d.ls,(d.lg&&ov()[d.l])||d.lt||d.l,d.lg),sw=d=>say(d.s,d.st||d.w,d.lg);
 const pic=d=>`<div class="pic"><img src="assets/${d.f}.png" alt="" onerror="this.replaceWith(document.createTextNode('${d.e}'))"></div>`;
 // ===== حفظ التقدّم على الجهاز (من غير حساب ولا إنترنت) =====
 const KEY="harf-v2";let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -96,29 +103,40 @@ function boom(){["🎉","⭐","✨","🎈","🌟"].forEach(e=>{for(let i=0;i<5;i
 // مستويات الصعوبة: السهل مجموعات من 7 حروف، المتوسط مجموعتين من 14، الصعب كل الحروف عشوائي
 const LV={e:{n:7,t:"سهل",ic:"🌱",c:"#43a047",opt:2,rand:false},m:{n:14,t:"متوسط",ic:"🚀",c:"#fb8c00",opt:3,rand:false},h:{n:28,t:"صعب",ic:"🏆",c:"#e53935",opt:3,rand:true}};
 const GAMES={w:{t:"اختر الاسم الصح",ic:"🎯",c:"#1e88e5"},f:{t:"ما الحرف الأول؟",ic:"🔤",c:"#8e24aa"},r:{t:"رتّب الكلمة",ic:"🧩",c:"#00acc1"},s:{t:"اسمع واختار",ic:"👂",c:"#d81b60"}};
-let deferred;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;const b=document.getElementById("inst");if(b)b.style.display="block"});
+function setLang(x){LANG=x;L=x=="en"?LE:LA;LV.m.n=x=="en"?13:14;LV.h.n=L.length;document.documentElement.dir=x=="en"?"ltr":"rtl";$.className=x;home()}
+let deferred;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+function inst(){ if(deferred){deferred.prompt();return}
+ alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?"على الآيفون:\n1) افتح اللعبة من Safari\n2) دوس على زرار المشاركة (المربع والسهم)\n3) اختار «إضافة إلى الشاشة الرئيسية»":"من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»")}
+const instBtn=()=>installed()?"":`<button class="btn sm" style="--c:#00897b" onclick="inst()">📲 ثبّت التطبيق على جهازك</button>`;
 const greet=()=>{const h=new Date().getHours(),g=h<12?"صباح الخير":h<18?"مساء الخير":"مساء النور";return S.played?`${g} يا بطل! معاك ${S.stars} نجمة ⭐ يلا نكمّل!`:`${g}! أنا البومة حكيم 🦉 يلا نتعلم الحروف سوا!`}
-const home=()=>{checkBadges();$.innerHTML=`<h1>🌈 مغامرة الحروف</h1>
+// الصفحة الرئيسية: اختيار اللغة
+const main=()=>{checkBadges();document.documentElement.dir="rtl";$.className="";$.innerHTML=`<h1>🌈 مغامرة الحروف</h1>
 <div class="mas"><b>🦉</b><div class="bub">${greet()}</div></div>
+<button class="btn" style="--c:#2e7d32;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="setLang('ar')">📗 تعلّم العربية</button>
+<button class="btn" style="--c:#c62828;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="setLang('en')">📕 تعلّم الإنجليزية</button>
+<div class="badges">${BD.map(b=>`<span class="bd ${S.badges.includes(b.id)?"":"off"}">${b.ic} ${b.t}</span>`).join("")}</div>
+${instBtn()}
+<button class="btn sm" style="--c:#546e7a" onclick="parents()">👨‍👩‍👧 ركن الأهل</button>`};
+// قائمة اللغة المختارة
+const home=()=>{checkBadges();const en=LANG=="en";$.innerHTML=`<div class="top">${back("main()")}</div><h1>${en?"📕 تعلّم الإنجليزية":"📗 تعلّم العربية"}</h1>
 <button class="btn" style="--c:#43a047" onclick="lvl1()">📚 تعلّم الحروف</button>
 ${Object.entries(GAMES).map(([k,g])=>`<button class="btn" style="--c:${g.c}" onclick="diff('${k}')">${g.ic} ${g.t}</button>`).join("")}
-<div class="badges">${BD.map(b=>`<span class="bd ${S.badges.includes(b.id)?"":"off"}">${b.ic} ${b.t}</span>`).join("")}</div>
-<button class="btn sm" id="inst" style="display:none;--c:#00897b" onclick="deferred&&deferred.prompt()">📲 ثبّت التطبيق على جهازك</button>
-<button class="btn sm" style="--c:#546e7a" onclick="parents()">👨‍👩‍👧 ركن الأهل</button>`;if(deferred)document.getElementById("inst").style.display="block"};
+${instBtn()}`};
 const back=(f="home()")=>`<button class="btn sm" onclick="${f}">⬅ رجوع</button>`;
 function stars(k){const b=S.best[k]||0;return b?"⭐".repeat(b)+"☆".repeat(3-b):"☆☆☆"}
 function diff(k){$.innerHTML=`<div class="top">${back()}</div><h1>${GAMES[k].ic} ${GAMES[k].t}</h1><div class="sub">اختر مستواك يا بطل!</div>
-${Object.entries(LV).map(([l,v])=>`<button class="btn" style="--c:${v.c}" onclick="${l=="h"?`start('${k}','h',0)`:`groups('${k}','${l}')`}">${v.ic} ${v.t}<span class="mini">${l=="h"?"كل الحروف بشكل عشوائي · "+stars(k+"-h-0"):"حروف بالترتيب · اختر مجموعة"}</span></button>`).join("")}`}
-function groups(k,l){const v=LV[l],c=28/v.n;$.innerHTML=`<div class="top">${back(`diff('${k}')`)}</div><h1>${v.ic} ${v.t}</h1><div class="sub">اختر المجموعة</div>
-${Array.from({length:c},(_,g)=>`<button class="btn" style="--c:${v.c}" onclick="start('${k}','${l}',${g})">المجموعة ${g+1} ${stars(k+"-"+l+"-"+g)}<span class="mini">${L.slice(g*v.n,g*v.n+v.n).map(x=>x.l).join(" ")}</span></button>`).join("")}`}
+${Object.entries(LV).map(([l,v])=>`<button class="btn" style="--c:${v.c}" onclick="${l=="h"?`start('${k}','h',0)`:`groups('${k}','${l}')`}">${v.ic} ${v.t}<span class="mini">${l=="h"?"كل الحروف بشكل عشوائي · "+stars(LANG+"-"+k+"-h-0"):"حروف بالترتيب · اختر مجموعة"}</span></button>`).join("")}`}
+function groups(k,l){const v=LV[l],c=Math.ceil(L.length/v.n);$.innerHTML=`<div class="top">${back(`diff('${k}')`)}</div><h1>${v.ic} ${v.t}</h1><div class="sub">اختر المجموعة</div>
+${Array.from({length:c},(_,g)=>`<button class="btn" style="--c:${v.c}" onclick="start('${k}','${l}',${g})">المجموعة ${g+1} ${stars(LANG+"-"+k+"-"+l+"-"+g)}<span class="mini">${L.slice(g*v.n,g*v.n+v.n).map(x=>x.l).join(" ")}</span></button>`).join("")}`}
 // ===== تعلّم الحروف =====
 function lvl1(i){ if(i==null){$.innerHTML=`<div class="top">${back()}</div><h1>📚 اختر حرفاً</h1><div class="grid">${L.map((d,k)=>`<button class="btn" style="--c:hsl(${k*13},70%,50%)" onclick="lvl1(${k})">${d.l}</button>`).join("")}</div>`;return}
-const d=L[i];$.innerHTML=`<div class="top">${back("lvl1()")}</div><div class="card"><div class="letter">${d.l}</div>${pic(d)}<div class="word">${d.w}</div></div>
+const d=L[i];$.innerHTML=`<div class="top">${back("lvl1()")}</div><div class="card"><div class="letter">${d.big||d.l}</div>${pic(d)}<div class="word">${d.w}</div>${d.m?`<div class="sub">${d.m}</div>`:""}</div>
 <div class="row"><button class="btn" style="--c:#ef6c00" onclick="sl(L[${i}])">🔊 الحرف</button><button class="btn" style="--c:#43a047" onclick="sw(L[${i}])">🔊 الكلمة</button></div>
 <div class="row"><button class="btn" onclick="lvl1(${(i+L.length-1)%L.length})">▶ السابق</button><button class="btn" onclick="lvl1(${(i+1)%L.length})">التالي ◀</button></div>`}
 // ===== محرّك التمارين =====
-let G;function start(kind,l,g){const v=LV[l],pool=L.slice(g*v.n,g*v.n+v.n);G={kind,l,g,lv:v,pool,q:0,s:0,run:0,ord:v.rand?sh(pool):pool,n:pool.length};next()}
-function next(){ if(G.q>=G.n){const r=G.s/G.n,st=r>.8?3:r>.5?2:1,k=`${G.kind}-${G.l}-${G.g}`;S.played++;S.best[k]=Math.max(S.best[k]||0,st);if(G.l=="h")S.hardDone=true;save();
+let G;function start(kind,l,g){const v=LV[l],pool=l=="h"?L.slice():L.slice(g*v.n,g*v.n+v.n);G={kind,l,g,lv:v,pool,q:0,s:0,run:0,ord:v.rand?sh(pool):pool,n:pool.length};next()}
+function next(){ if(G.q>=G.n){const r=G.s/G.n,st=r>.8?3:r>.5?2:1,k=`${LANG}-${G.kind}-${G.l}-${G.g}`;S.played++;S.best[k]=Math.max(S.best[k]||0,st);if(G.l=="h")S.hardDone=true;save();
  $.innerHTML=`<h1>🏆 أنت بطل!</h1><div class="card"><div class="word" style="font-size:70px">${"⭐".repeat(st)}</div><p class="word">${G.s} من ${G.n}</p><div class="fb">🦉 ${r>.8?"مذهل! أنت نجم الحروف 🌟":r>.5?"شاطر جداً! كمّل وهتبقى الأول 💪":"بداية حلوة! العب تاني وهتتحسن 🌈"}</div></div>
 <button class="btn" style="--c:#43a047" onclick="start('${G.kind}','${G.l}',${G.g})">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="home()">🏠 الرئيسية</button>`;boom();checkBadges();return}
 G.cur=G.ord[G.q];G.first=true;G.done=false;render()}
@@ -133,7 +151,7 @@ function opts(c,key){const o=sh(G.pool.filter(x=>x.l!==c.l)).slice(0,G.lv.opt-1)
 function bind(){$.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(b,b.dataset.k=="1"))}
 function render(){const c=G.cur;
  if(G.kind=="w"){$.innerHTML=`${head()}<div class="card">${pic(c)}<div class="word">ما اسم هذه الصورة؟ 🤔</div></div>${opts(c,"w")}`;bind();return}
- if(G.kind=="f"){$.innerHTML=`${head()}<div class="card">${pic(c)}<div class="word">${c.w} تبدأ بحرف…؟ 🤔</div></div>${opts(c,"l")}`;bind();return}
+ if(G.kind=="f"){$.innerHTML=`${head()}<div class="card">${pic(c)}<div class="word">${LANG=="en"?`<span dir="ltr">${c.w}</span> تبدأ بحرف…؟ 🤔`:`${c.w} تبدأ بحرف…؟ 🤔`}</div></div>${opts(c,"l")}`;bind();return}
  if(G.kind=="s"){$.innerHTML=`${head()}<div class="card"><div class="letter">🔊</div><button class="btn" style="--c:#ef6c00" id="pl">▶ اسمع الحرف</button><div class="word">أي حرف سمعت؟ 🤔</div></div>${opts(c,"l")}`;bind();document.getElementById("pl").onclick=()=>sl(c);return}
  const w=[...c.w];let t=w,n=0;do{t=sh(w)}while(t.join("")==c.w&&++n<20);G.t=t;G.sl=[];scr()}
 function scr(){const c=G.cur,n=G.t.length,full=G.sl.length==n,st=G.done?"ok":full?"bad":"";
@@ -146,12 +164,13 @@ function unslot(p){ if(G.done||G.sl.length==G.t.length)return;G.sl.splice(p,1);s
 // ===== ركن الأهل =====
 function parents(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;if(prompt(`ركن الأهل — اكتب الناتج: ${a} + ${b} = ؟`)!=String(a+b))return;
  const m=Object.entries(S.miss).sort((x,y)=>y[1]-x[1]).slice(0,5);
- $.innerHTML=`<div class="top">${back()}</div><h1>👨‍👩‍👧 ركن الأهل</h1><div class="card"><div class="word">⭐ النجوم: ${S.stars}</div><div class="word">🎮 جولات مكتملة: ${S.played}</div><div class="word">📅 أيام اللعب: ${S.days.length}</div></div>
- <div class="card"><div class="word">أكتر حروف محتاجة تدريب</div>${m.length?`<table>${m.map(([l,n])=>`<tr><td style="font-size:36px">${l}</td><td>${(L.find(x=>x.l==l)||{}).w}</td><td>${n} مرة</td></tr>`).join("")}</table>`:"<p>لسه مفيش أخطاء 👏</p>"}</div>
+ $.innerHTML=`<div class="top">${back("main()")}</div><h1>👨‍👩‍👧 ركن الأهل</h1><div class="card"><div class="word">⭐ النجوم: ${S.stars}</div><div class="word">🎮 جولات مكتملة: ${S.played}</div><div class="word">📅 أيام اللعب: ${S.days.length}</div></div>
+ <div class="card"><div class="word">أكتر حروف محتاجة تدريب</div>${m.length?`<table>${m.map(([l,n])=>`<tr><td style="font-size:36px">${l}</td><td>${([...LA,...LE].find(x=>x.l==l)||{}).w}</td><td>${n} مرة</td></tr>`).join("")}</table>`:"<p>لسه مفيش أخطاء 👏</p>"}</div>
  <p class="sub">التطبيق بدون إعلانات، والبيانات محفوظة على هذا الجهاز فقط.</p>
+ <button class="btn sm" style="--c:#00897b" onclick="location.href='speech-test.html'">🔧 ضبط نطق الحروف الإنجليزية</button>
  <button class="btn sm" style="--c:#c62828" onclick="if(confirm('مسح كل التقدّم؟')){localStorage.removeItem(KEY);location.reload()}">🗑 مسح التقدّم</button>`}
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-home();
+main();
 </script>
 </body>
 </html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ضبط نطق الحروف</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:#e1f5fe;margin:0;padding:12px;color:#4e342e}
+h1{font-size:24px;text-align:center}.r{background:#fff;border-radius:18px;padding:10px;margin:10px auto;max-width:700px;box-shadow:0 3px 0 #0002}
+.L{font-size:44px;font-weight:800;color:#c62828;display:inline-block;width:60px;text-align:center}
+button{font:inherit;font-size:20px;border:3px solid #90a4ae;background:#fff;border-radius:14px;padding:8px 12px;margin:4px;direction:ltr}
+button.on{background:#a5d6a7;border-color:#2e7d32}.top{text-align:center}a{display:inline-block;background:#7e57c2;color:#fff;border-radius:16px;padding:12px 20px;text-decoration:none;font-size:20px}</style></head>
+<body><h1>🔧 ضبط نطق الحروف الإنجليزية</h1>
+<p class="top">دوس على كل شكل واسمع. اللي ينطق الحرف صح <b>سيبه مختار (أخضر)</b>. بيتحفظ على جهازك لوحده.</p>
+<div class="top"><a href="./">⬅ رجوع للّعبة</a></div><div id="list"></div>
+<script>
+const LT={A:["ay","eigh","aye","eh"],B:["bee","be","B"],C:["see","sea","C"],D:["dee","D","dea"],E:["ee","E","eee"],F:["eff","ef","ehf","F"],G:["jee","G","gee"],H:["aitch","ech","H"],I:["eye","aye","I"],J:["jay","jey","J"],K:["kay","kei","K"],L:["ell","el","L"],M:["em","M","emm"],N:["en","N","enn"],O:["oh","owe","O"],P:["pee","P","pea"],Q:["queue","cue","kew","Q"],R:["are","ar","R"],S:["ess","es","S"],T:["tee","tea","T"],U:["you","yu","ewe","U"],V:["vee","V","vea"],W:["double you","double-u","dubya","W"],X:["ex","eks","X"],Y:["why","wye","Y"],Z:["zee","zed","Z"]};
+let ov={};try{ov=JSON.parse(localStorage.getItem("harf-say"))||{}}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.5;setTimeout(()=>speechSynthesis.speak(u),300)}catch(e){}}
+const el=document.getElementById("list");
+Object.entries(LT).forEach(([L,c])=>{const d=document.createElement("div");d.className="r";d.innerHTML='<span class="L">'+L+'</span>';
+ c.forEach(t=>{const b=document.createElement("button");b.textContent="🔊 "+t;if(ov[L]===t)b.className="on";
+  b.onclick=()=>{speak(t);ov[L]=t;try{localStorage.setItem("harf-say",JSON.stringify(ov))}catch(e){}d.querySelectorAll("button").forEach(x=>x.className="");b.className="on"};d.appendChild(b)});el.appendChild(d)});
+</script></body></html>
