@@ -65,7 +65,7 @@ table{width:100%;background:#fff;border-radius:18px;border-collapse:collapse;fon
 <body>
 <span class="fl" style="top:8%;right:4%">☁️</span><span class="fl" style="top:30%;left:3%;animation-delay:-2s">🎈</span><span class="fl" style="bottom:12%;right:5%;animation-delay:-4s">🦋</span>
 <div id="app"></div>
-<footer>Designed by <b> Sherif Hesham ©2026 </b></footer>
+<footer>© 2026 مغامرة الحروف — جميع الحقوق محفوظة<br>Designed by <b>شريف هشام</b></footer>
 <script>
 const LA=[
 ["أ","أرنب","🐰","arnb","ارنب"],["ب","بطة","🦆","duck"],["ت","تفاحة","🍎","apple"],["ث","ثعبان","🐍","snake"],
@@ -86,7 +86,20 @@ let ac;function tone(f,d,t="sine"){try{ac=ac||new (window.AudioContext||webkitAu
 const good=()=>{new Audio("assets/right.mp3").play().catch(()=>{tone(660,.15);setTimeout(()=>tone(880,.25),150)})},badS=()=>{new Audio("assets/wrong.mp3").play().catch(()=>tone(180,.3,"square"))};
 // سرعة النطق (1 = عادي، كل ما يقلّ يبقى أبطأ) وتأخير بسيط قبل النطق بالملي ثانية
 const RATE={"en-US":.5,"ar-SA":.8},DELAY={"en-US":400,"ar-SA":0};
-function say(file,text,lg){lg=lg||"ar-SA";const a=new Audio("assets/"+file+".mp3");a.play().catch(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text||file);u.lang=lg;u.rate=RATE[lg];setTimeout(()=>speechSynthesis.speak(u),DELAY[lg])}catch(e){}})}
+// لو رفعت ملفات en-*.mp3 في assets غيّر القيمة دي لـ true عشان تتشغّل بدل صوت الجهاز
+const EN_MP3=false;
+// تجهيز أصوات الجهاز (الآيفون بيحمّلها متأخر)
+let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){}};
+try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
+// الآيفون بيمنع النطق لحد أول لمسة، فنفتحه بنطق صامت عند أول ضغطة
+let unlocked=false;const unlock=()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}};
+["pointerdown","touchstart","click"].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
+function speak(text,lg){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lg;u.rate=RATE[lg]||1;
+ const v=VOICES.find(x=>x.lang.replace("_","-")==lg)||VOICES.find(x=>x.lang.slice(0,2)==lg.slice(0,2));if(v)u.voice=v;
+ DELAY[lg]?setTimeout(()=>ss.speak(u),DELAY[lg]):ss.speak(u)}catch(e){}}
+function say(file,text,lg){lg=lg||"ar-SA";
+ if(lg!="ar-SA"&&!EN_MP3){speak(text||file,lg);return}
+ const a=new Audio("assets/"+file+".mp3");a.play().catch(()=>speak(text||file,lg))}
 const ov=()=>{try{return JSON.parse(localStorage.getItem("harf-say"))||{}}catch(e){return{}}};
 const sl=d=>say(d.ls,(d.lg&&ov()[d.l])||d.lt||d.l,d.lg),sw=d=>say(d.s,d.st||d.w,d.lg);
 const pic=d=>`<div class="pic"><img src="assets/${d.f}.png" alt="" onerror="this.replaceWith(document.createTextNode('${d.e}'))"></div>`;
