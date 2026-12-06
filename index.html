@@ -129,6 +129,13 @@ let ac;function tone(f,d,t="sine"){try{ac=ac||new (window.AudioContext||webkitAu
 const good=()=>{new Audio("assets/right.mp3").play().catch(()=>{tone(660,.15);setTimeout(()=>tone(880,.25),150)})},badS=()=>{new Audio("assets/wrong.mp3").play().catch(()=>tone(180,.3,"square"))};
 // سرعة النطق (1 = عادي، كل ما يقلّ يبقى أبطأ) وتأخير بسيط قبل النطق بالملي ثانية
 const RATE={"en-US":.5,"ar-SA":.8,"ar-EG":.85},DELAY={"en-US":400,"ar-SA":0};
+// ===== النطق الفصيح الصحيح: التشكيل يخلي صوت الجهاز ينطق الكلمة صح =====
+// الصوت المصري لسه مستني الموافقة — لحد ما يتوافق عليه، النطق فصحى بس
+const USE_EG=false;
+const LETTER_TASHKEEL={"أ":"أَلِف","ب":"بَاء","ت":"تَاء","ث":"ثَاء","ج":"جِيم","ح":"حَاء","خ":"خَاء","د":"دَال","ذ":"ذَال","ر":"رَاء","ز":"زَاي","س":"سِين","ش":"شِين","ص":"صَاد","ض":"ضَاد","ط":"طَاء","ظ":"ظَاء","ع":"عَيْن","غ":"غَيْن","ف":"فَاء","ق":"قَاف","ك":"كَاف","ل":"لَام","م":"مِيم","ن":"نُون","ه":"هَاء","و":"وَاو","ي":"يَاء"};
+const WORD_TASHKEEL={"أرنب":"أَرْنَب","بطة":"بَطَّة","تفاحة":"تُفَّاحَة","ثعبان":"ثُعْبَان","جمل":"جَمَل","حصان":"حِصَان","خروف":"خَرُوف","دجاجة":"دَجَاجَة","ذئب":"ذِئْب","رمان":"رُمَّان","زرافة":"زَرَافَة","سمكة":"سَمَكَة","شمس":"شَمْس","صقر":"صَقْر","ضوء":"ضَوْء","طائرة":"طَائِرَة","ظرف":"ظَرْف","عين":"عَيْن","غراب":"غُرَاب","فيل":"فِيل","قلم":"قَلَم","كتاب":"كِتَاب","ليمون":"لَيْمُون","مرأة":"مِرْآة","نسر":"نَسْر","هرم":"هَرَم","وردة":"وَرْدَة","يمامة":"يَمَامَة"};
+const DUA_TASHKEEL={"بسم الله وعلى بركة الله":"بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ","الحمد لله الذي أطعمنا وسقانا وجعلنا مسلمين":"الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ","باسمك اللهم أموت وأحيا":"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا","الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور":"الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ","اللهم افتح لي أبواب رحمتك":"اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ","اللهم إني أسألك من فضلك":"اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ","اللهم صيباً نافعاً":"اللَّهُمَّ صَيِّبًا نَافِعًا"};
+const fusha=x=>LETTER_TASHKEEL[x]||WORD_TASHKEEL[x]||DUA_TASHKEEL[x]||x;
 // لو رفعت ملفات en-*.mp3 في assets غيّر القيمة دي لـ true عشان تتشغّل بدل صوت الجهاز
 const EN_MP3=false;
 // تجهيز أصوات الجهاز (الآيفون بيحمّلها متأخر)
@@ -136,16 +143,21 @@ let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){}
 try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 // ===== الصوت المصري: نختار صوت ar-EG لو موجود على الجهاز، ولو مش موجود نرجع للعربي العادي =====
 const egVoice=()=>{try{loadV()}catch(e){};return VOICES.find(v=>v.lang&&v.lang.replace("_","-").toLowerCase()=="ar-eg")||VOICES.find(v=>/egypt|مصر|egyptian/i.test(v.name||""))||null};
-const testVoice=()=>{const ev=egVoice();toast(ev?"🎙️ الصوت المصري شغال: "+ev.name:"🎙️ مفيش صوت مصري على الجهاز ده، هيشتغل الصوت العربي العادي");speak("أهلاً يا بطل! يلا نتعلم الحروف سوا","ar-SA")};
+const testVoice=()=>{toast("🎙️ النطق الفصيح شغال — والصوت المصري لسه مستني الموافقة");speak("أَهْلاً يَا بَطَلُ! هَيَّا نَتَعَلَّمِ الْحُرُوفَ مَعًا","ar-SA")};
 // الآيفون بيمنع النطق لحد أول لمسة، فنفتحه بنطق صامت عند أول ضغطة
 let unlocked=false;const unlock=()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}};
 ["pointerdown","touchstart","click"].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
 function speak(text,lg){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
- if((lg||"").slice(0,2)=="ar"){const ev=egVoice();if(ev){u.lang="ar-EG";u.voice=ev;u.rate=RATE["ar-EG"]||.85;ss.speak(u);return}}
- u.lang=lg;u.rate=RATE[lg]||1;
+ if((lg||"").slice(0,2)=="ar"){text=fusha(text);u.text=text;
+  if(USE_EG){const ev=egVoice();if(ev){u.lang="ar-EG";u.voice=ev;u.rate=.85;ss.speak(u);return}}
+  const v=VOICES.find(x=>x.lang&&x.lang.replace("_","-")=="ar-SA")||VOICES.find(x=>x.lang&&x.lang.replace("_","-").indexOf("ar-SA")==0)||VOICES.find(x=>x.lang&&x.lang.slice(0,2)=="ar");
+  if(v){u.voice=v;u.lang=v.lang.replace("_","-")}else u.lang="ar-SA";
+  u.rate=.7;u.pitch=1.1;ss.speak(u);return}
+ u.text=text;u.lang=lg;u.rate=RATE[lg]||1;
  const v=VOICES.find(x=>x.lang.replace("_","-")==lg)||VOICES.find(x=>x.lang.slice(0,2)==lg.slice(0,2));if(v)u.voice=v;
  DELAY[lg]?setTimeout(()=>ss.speak(u),DELAY[lg]):ss.speak(u)}catch(e){}}
 function say(file,text,lg){lg=lg||"ar-SA";
+ if(lg=="ar-SA"){speak(text||file,lg);return}
  if(lg!="ar-SA"&&!EN_MP3){speak(text||file,lg);return}
  const a=new Audio("assets/"+file+".mp3");a.play().catch(()=>speak(text||file,lg))}
 const ov=()=>{try{return JSON.parse(localStorage.getItem("harf-say"))||{}}catch(e){return{}}};
@@ -182,7 +194,7 @@ const main=()=>{checkBadges();document.body.classList.remove("calm");document.do
 <div class="emoji-row"><span>🌙</span><span>⭐</span><span>🕌</span><span>🐰</span><span>🎈</span></div>
 <div class="badges">${BD.map(b=>`<span class="bd ${S.badges.includes(b.id)?"":"off"}">${b.ic} ${b.t}</span>`).join("")}</div>
 ${instBtn()}
-<button class="btn sm" style="--c:#00897b" onclick="testVoice()">🎙️ جرّب الصوت المصري</button>
+<button class="btn sm" style="--c:#00897b" onclick="testVoice()">🎙️ جرّب النطق الفصيح</button>
 <button class="btn sm" style="--c:#546e7a" onclick="parents()">👨‍👩‍👧 ركن الأهل</button>`};
 // قائمة اللغة المختارة
 const home=()=>{checkBadges();document.body.classList.remove("calm");const en=LANG=="en";$.innerHTML=`<div class="top">${back("main()")}</div><h1>${en?"📕 تعلّم الإنجليزية":"📗 تعلّم العربية"}</h1>
