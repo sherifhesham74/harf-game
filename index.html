@@ -110,6 +110,7 @@ body.calm .btn:hover{transform:none}
 <div id="app"></div>
 <footer>© 2026 مغامرة الحروف — جميع الحقوق محفوظة<br>Designed by <b>شريف هشام</b></footer>
 <script src="voice-rel.js"></script>
+<script src="voice-game.js"></script>
 <script>
 const LA=[
 ["أ","أرنب","🐰","arnb","ارنب"],["ب","بطة","🦆","duck"],["ت","تفاحة","🍎","apple"],["ث","ثعبان","🐍","snake"],
@@ -159,8 +160,12 @@ function speak(text,lg){try{const ss=speechSynthesis;ss.cancel();const u=new Spe
  DELAY[lg]?setTimeout(()=>ss.speak(u),DELAY[lg]):ss.speak(u)}catch(e){}}
 // صوت الطفل المسجَّل للتعاليم الدينية — يشتغل بدل صوت الجهاز، ويرجع لصوت الجهاز لو الملف مش موجود
 function relSay(key,fallback){try{const R=window.REL_VOICE||(typeof REL_VOICE!=="undefined"?REL_VOICE:null);if(R&&R[key]){speechSynthesis.cancel();new Audio(R[key]).play();return}}catch(e){}speak(fallback,"ar-SA")}
+// أصوات مسجلة بصوت طفل للحروف والكلمات — تُشغَّل بدل صوت الجهاز
+const GAME_LETTERS=["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
+const GAME_WORDS=["أرنب","بطة","تفاحة","ثعبان","جمل","حصان","خروف","دجاجة","ذئب","رمان","زرافة","سمكة","شمس","صقر","ضوء","طائرة","ظرف","عين","غراب","فيل","قلم","كتاب","ليمون","مرأة","نسر","هرم","وردة","يمامة"];
+function gameSay(file){try{const G=window.GAME_VOICE||(typeof GAME_VOICE!=="undefined"?GAME_VOICE:null);if(!G)return false;let k=null;const li=GAME_LETTERS.indexOf(file);if(li>=0)k="L"+li;else{const wi=GAME_WORDS.indexOf(file);if(wi>=0)k="W"+wi}if(k&&G[k]){speechSynthesis.cancel();new Audio(G[k]).play();return true}}catch(e){}return false}
 function say(file,text,lg){lg=lg||"ar-SA";
- if(lg=="ar-SA"){speak(text||file,lg);return}
+ if(lg=="ar-SA"){if(gameSay(file))return;speak(text||file,lg);return}
  if(lg!="ar-SA"&&!EN_MP3){speak(text||file,lg);return}
  const a=new Audio("assets/"+file+".mp3");a.play().catch(()=>speak(text||file,lg))}
 const ov=()=>{try{return JSON.parse(localStorage.getItem("harf-say"))||{}}catch(e){return{}}};
@@ -204,7 +209,7 @@ const home=()=>{checkBadges();document.body.classList.remove("calm");const en=LA
 <button class="btn" style="--c:#43a047" onclick="lvl1()">📚 تعلّم الحروف</button>
 ${Object.entries(GAMES).map(([k,g])=>`<button class="btn" style="--c:${g.c}" onclick="diff('${k}')">${g.ic} ${g.t}</button>`).join("")}
 ${instBtn()}`};
-const back=(f="home()")=>`<button class="btn sm" onclick="${f}">⬅ رجوع</button>`;
+const back=(f="home()")=>`<button class="btn sm" data-f="${f}" onclick="goBack(this)">⬅ رجوع</button>`;
 function stars(k){const b=S.best[k]||0;return b?"⭐".repeat(b)+"☆".repeat(3-b):"☆☆☆"}
 function diff(k){$.innerHTML=`<div class="top">${back()}</div><h1>${GAMES[k].ic} ${GAMES[k].t}</h1><div class="sub">اختر مستواك يا بطل!</div>
 ${Object.entries(LV).map(([l,v])=>`<button class="btn" style="--c:${v.c}" onclick="${l=="h"?`start('${k}','h',0)`:`groups('${k}','${l}')`}">${v.ic} ${v.t}<span class="mini">${l=="h"?"كل الحروف بشكل عشوائي · "+stars(LANG+"-"+k+"-h-0"):"حروف بالترتيب · اختر مجموعة"}</span></button>`).join("")}`}
@@ -331,6 +336,25 @@ function parents(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;if(prompt(`
  <div class="card"><div class="word">أكتر حروف محتاجة تدريب</div>${m.length?`<table>${m.map(([l,n])=>`<tr><td style="font-size:36px">${l}</td><td>${([...LA,...LE].find(x=>x.l==l)||{}).w}</td><td>${n} مرة</td></tr>`).join("")}</table>`:"<p>لسه مفيش أخطاء 👏</p>"}</div>
  <p class="sub">التطبيق بدون إعلانات، والبيانات محفوظة على هذا الجهاز فقط.</p>
  <button class="btn sm" style="--c:#c62828" onclick="if(confirm('مسح كل التقدّم؟')){localStorage.removeItem(KEY);location.reload()}">🗑 مسح التقدّم</button>`}
+// ===== زرار الرجوع بتاع الموبايل: يرجّع للصفحة اللي قبلها بدل ما يخرج من التطبيق =====
+const NAV_FNS=/^(main|home|setLang|religion|relList|relDuas|relSurahs|relSurah|relNames|relQuiz|diff|groups|lvl1|tune|start)\(/;
+let NAV_STACK=["main()"];
+document.addEventListener("click",e=>{
+  const t=e.target&&e.target.closest?e.target.closest("[onclick]"):null;
+  if(!t)return;
+  const oc=(t.getAttribute("onclick")||"").trim();
+  if(!NAV_FNS.test(oc))return;
+  NAV_STACK.push(oc);
+  try{history.pushState({s:oc},"")}catch(err){}
+},true);
+addEventListener("popstate",e=>{
+  const s=e.state&&e.state.s;if(!s)return;
+  const i=NAV_STACK.lastIndexOf(s);
+  if(i>=0)NAV_STACK.length=i+1;
+  try{eval(s)}catch(err){}
+});
+function goBack(b){const f=b&&b.dataset?b.dataset.f:"home()";if(NAV_STACK.length>1){history.back()}else{try{eval(f)}catch(e){}}}
+try{history.replaceState({s:"main()"},"")}catch(err){}
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 main();
 </script>
