@@ -158,7 +158,7 @@ function speak(text,lg){try{const ss=speechSynthesis;ss.cancel();const u=new Spe
  const v=VOICES.find(x=>x.lang.replace("_","-")==lg)||VOICES.find(x=>x.lang.slice(0,2)==lg.slice(0,2));if(v)u.voice=v;
  DELAY[lg]?setTimeout(()=>ss.speak(u),DELAY[lg]):ss.speak(u)}catch(e){}}
 // صوت الطفل المسجَّل للتعاليم الدينية — يشتغل بدل صوت الجهاز، ويرجع لصوت الجهاز لو الملف مش موجود
-function relSay(key,fallback){try{if(window.REL_VOICE&&REL_VOICE[key]){speechSynthesis.cancel();new Audio(REL_VOICE[key]).play();return}}catch(e){}speak(fallback,"ar-SA")}
+function relSay(key,fallback){try{const R=window.REL_VOICE||(typeof REL_VOICE!=="undefined"?REL_VOICE:null);if(R&&R[key]){speechSynthesis.cancel();new Audio(R[key]).play();return}}catch(e){}speak(fallback,"ar-SA")}
 function say(file,text,lg){lg=lg||"ar-SA";
  if(lg=="ar-SA"){speak(text||file,lg);return}
  if(lg!="ar-SA"&&!EN_MP3){speak(text||file,lg);return}
