@@ -163,9 +163,9 @@ function relSay(key,fallback){try{const R=window.REL_VOICE||(typeof REL_VOICE!==
 // أصوات مسجلة بصوت طفل للحروف والكلمات — تُشغَّل بدل صوت الجهاز
 const GAME_LETTERS=["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
 const GAME_WORDS=["أرنب","بطة","تفاحة","ثعبان","جمل","حصان","خروف","دجاجة","ذئب","رمان","زرافة","سمكة","شمس","صقر","ضوء","طائرة","ظرف","عين","غراب","فيل","قلم","كتاب","ليمون","مرأة","نسر","هرم","وردة","يمامة"];
-function gameSay(file){try{const G=window.GAME_VOICE||(typeof GAME_VOICE!=="undefined"?GAME_VOICE:null);if(!G)return false;let k=null;const li=GAME_LETTERS.indexOf(file);if(li>=0)k="L"+li;else{const wi=GAME_WORDS.indexOf(file);if(wi>=0)k="W"+wi}if(k&&G[k]){speechSynthesis.cancel();new Audio(G[k]).play();return true}}catch(e){}return false}
+function gameSay(file,text){try{const G=window.GAME_VOICE||(typeof GAME_VOICE!=="undefined"?GAME_VOICE:null);if(!G)return false;for(const v of [file,text]){if(!v)continue;let k=null;const li=GAME_LETTERS.indexOf(v);if(li>=0)k="L"+li;else{const wi=GAME_WORDS.indexOf(v);if(wi>=0)k="W"+wi}if(k&&G[k]){speechSynthesis.cancel();new Audio(G[k]).play();return true}}}catch(e){}return false}
 function say(file,text,lg){lg=lg||"ar-SA";
- if(lg=="ar-SA"){if(gameSay(file))return;speak(text||file,lg);return}
+ if(lg=="ar-SA"){if(gameSay(file,text))return;speak(text||file,lg);return}
  if(lg!="ar-SA"&&!EN_MP3){speak(text||file,lg);return}
  const a=new Audio("assets/"+file+".mp3");a.play().catch(()=>speak(text||file,lg))}
 const ov=()=>{try{return JSON.parse(localStorage.getItem("harf-say"))||{}}catch(e){return{}}};
