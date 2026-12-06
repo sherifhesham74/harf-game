@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#29b6f6">
 <title>مغامرة الحروف | تعلّم الحروف العربية والإنجليزية للأطفال</title>
-<meta name="description" content="لعبة تعليمية مجانية للأطفال لتعلّم الحروف العربية والإنجليزية بالصوت والصورة والتمارين الممتعة، وتعمل بدون إنترنت.">
+<meta name="description" content="لعبة تعليمية مجانية للأطفال لتعلّم الحروف العربية والإنجليزية وتعاليم دينية إسلامية بالصوت والصورة والتمارين الممتعة، وتعمل بدون إنترنت.">
 <meta property="og:title" content="🌈 مغامرة الحروف | تعلّم العربية والإنجليزية للأطفال">
 <meta property="og:description" content="يلا نتعلم الحروف العربية والإنجليزية ونلعب! لعبة مجانية للأطفال بدون إعلانات.">
 <meta property="og:image" content="icon-512.png">
@@ -62,9 +62,42 @@ table{width:100%;background:#fff;border-radius:18px;border-collapse:collapse;fon
 #app.en .word,#app.en .opt{text-transform:capitalize}#app.en .tiles{direction:ltr}footer{text-align:center;font-weight:800;font-size:15px;color:#01579b;padding:14px 10px max(18px,env(safe-area-inset-bottom));line-height:1.8}footer b{color:#c62828}
 .cand{font:inherit;font-weight:800;font-size:20px;border:3px solid #90a4ae;background:#fff;color:var(--ink);border-radius:14px;padding:8px 12px;margin:4px;direction:ltr;cursor:pointer}.cand.on{background:#a5d6a7;border-color:#2e7d32}
 .mini{font-size:.55em;font-weight:600;display:block}
+
+/* ===== أنيميشن للأطفال ===== */
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes drift{from{transform:translateX(-15vw)}to{transform:translateX(115vw)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dance{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
+@keyframes jump{0%{transform:scale(1)}40%{transform:scale(1.18) translateY(-10px)}100%{transform:scale(1)}}
+@keyframes rainbow{0%{color:#e53935}25%{color:#fb8c00}50%{color:#43a047}75%{color:#1e88e5}100%{color:#8e24aa}}
+.anim-bounce{animation:bounce 1.6s ease-in-out infinite}
+.anim-wiggle{animation:wiggle 1.2s ease-in-out infinite}
+.anim-twinkle{animation:twinkle 1.8s ease-in-out infinite}
+.anim-dance{animation:dance 1.4s ease-in-out infinite}
+.anim-pop{animation:pop .5s}
+.anim-slide{animation:slideUp .45s ease}
+.anim-jump{animation:jump .6s ease}
+.cloud{position:fixed;font-size:54px;opacity:.65;pointer-events:none;animation:drift 38s linear infinite;z-index:0}
+h1{animation:bounce 3s ease-in-out infinite}
+.card{animation:slideUp .4s ease}
+.btn{transition:transform .15s}
+.btn:hover{transform:scale(1.03)}
+.opt.ok{animation:jump .6s ease}
+.letter{animation:bounce 2.2s ease-in-out infinite}
+.mas b{animation:dance 2s ease-in-out infinite}
+.rel-ic{font-size:64px;display:block;animation:bounce 1.8s ease-in-out infinite}
+.rel-title{font-size:clamp(26px,7vw,36px);font-weight:800}
+.dua-text{font-size:clamp(24px,6.5vw,32px);font-weight:800;line-height:1.9;color:#00695c}
+.surah-text{font-size:clamp(24px,6.5vw,30px);font-weight:800;line-height:2.1}
+.rel-note{font-size:18px;font-weight:800;color:#01579b}
+.emoji-row{font-size:34px;display:flex;gap:14px;justify-content:center}
+.emoji-row span{animation:bounce 1.6s ease-in-out infinite}
+.emoji-row span:nth-child(2){animation-delay:.2s}.emoji-row span:nth-child(3){animation-delay:.4s}.emoji-row span:nth-child(4){animation-delay:.6s}.emoji-row span:nth-child(5){animation-delay:.8s}
 </style></head>
 <body>
-<span class="fl" style="top:8%;right:4%">☁️</span><span class="fl" style="top:30%;left:3%;animation-delay:-2s">🎈</span><span class="fl" style="bottom:12%;right:5%;animation-delay:-4s">🦋</span>
+<span class="cloud" style="top:6%">☁️</span><span class="cloud" style="top:22%;animation-delay:-14s">☁️</span><span class="fl anim-twinkle" style="top:6%;left:6%">🌙</span><span class="fl anim-twinkle" style="top:18%;right:12%;animation-delay:-.6s">⭐</span><span class="fl" style="top:8%;right:4%">☁️</span><span class="fl" style="top:30%;left:3%;animation-delay:-2s">🎈</span><span class="fl" style="bottom:12%;right:5%;animation-delay:-4s">🦋</span><span class="fl anim-twinkle" style="bottom:20%;left:8%;animation-delay:-1s">✨</span>
 <div id="app"></div>
 <footer>© 2026 مغامرة الحروف — جميع الحقوق محفوظة<br>Designed by <b>شريف هشام</b></footer>
 <script>
@@ -106,11 +139,11 @@ const sl=d=>say(d.ls,(d.lg&&ov()[d.l])||d.lt||d.l,d.lg),sw=d=>say(d.s,d.st||d.w,
 const pic=d=>`<div class="pic"><img src="assets/${d.f}.png" alt="" onerror="this.replaceWith(document.createTextNode('${d.e}'))"></div>`;
 // ===== حفظ التقدّم على الجهاز (من غير حساب ولا إنترنت) =====
 const KEY="harf-v2";let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=Object.assign({stars:0,played:0,best:{},miss:{},streakBest:0,hardDone:false,badges:[],days:[]},S||{});
+S=Object.assign({stars:0,played:0,best:{},miss:{},streakBest:0,hardDone:false,deenDone:false,badges:[],days:[]},S||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=new Date().toISOString().slice(0,10);if(!S.days.includes(today)){S.days.push(today);save()}
 const BD=[{id:"first",ic:"🥇",t:"أول لعبة",ok:s=>s.played>=1},{id:"s50",ic:"🌟",t:"50 نجمة",ok:s=>s.stars>=50},{id:"s200",ic:"👑",t:"200 نجمة",ok:s=>s.stars>=200},
-{id:"st10",ic:"🔥",t:"10 صح متتالية",ok:s=>s.streakBest>=10},{id:"hard",ic:"🏆",t:"بطل الصعب",ok:s=>s.hardDone},{id:"d3",ic:"📅",t:"3 أيام لعب",ok:s=>s.days.length>=3}];
+{id:"st10",ic:"🔥",t:"10 صح متتالية",ok:s=>s.streakBest>=10},{id:"hard",ic:"🏆",t:"بطل الصعب",ok:s=>s.hardDone},{id:"d3",ic:"📅",t:"3 أيام لعب",ok:s=>s.days.length>=3},{id:"deen",ic:"🕌",t:"بطل التعاليم",ok:s=>s.deenDone}];
 function checkBadges(){BD.forEach(b=>{if(!S.badges.includes(b.id)&&b.ok(S)){S.badges.push(b.id);save();toast(`${b.ic} شارة جديدة: ${b.t}!`)}})}
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 const PRAISE=["برافو يا بطل! 🌟","ممتاز! أنت ذكي جداً 🧠","رائع! كمّل يا نجم ⭐","يا سلام! إجابة صح 🎉","عاش يا بطل! 🏅","أحسنت! أنت تتعلم بسرعة 🚀"];
@@ -131,6 +164,8 @@ const main=()=>{checkBadges();document.documentElement.dir="rtl";$.className="";
 <div class="mas"><b>🦉</b><div class="bub">${greet()}</div></div>
 <button class="btn" style="--c:#2e7d32;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="setLang('ar')">📗 تعلّم العربية</button>
 <button class="btn" style="--c:#c62828;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="setLang('en')">📕 تعلّم الإنجليزية</button>
+<button class="btn anim-wiggle" style="--c:#00695c;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="religion()">🕌 تعاليم دينية</button>
+<div class="emoji-row"><span>🌙</span><span>⭐</span><span>🕌</span><span>🐰</span><span>🎈</span></div>
 <div class="badges">${BD.map(b=>`<span class="bd ${S.badges.includes(b.id)?"":"off"}">${b.ic} ${b.t}</span>`).join("")}</div>
 ${instBtn()}
 <button class="btn sm" style="--c:#546e7a" onclick="parents()">👨‍👩‍👧 ركن الأهل</button>`};
@@ -183,6 +218,83 @@ function scr(){const c=G.cur,n=G.t.length,full=G.sl.length==n,st=G.done?"ok":ful
 function tap(i){ if(G.done||G.sl.length>=G.t.length||G.sl.includes(i))return;G.sl.push(i);
  if(G.sl.length==G.t.length){const ok=G.sl.map(k=>G.t[k]).join("")==G.cur.w;if(ok){G.done=true;scr();G.done=false;finish();return}wrongAns();scr();fb(rnd(TRY));setTimeout(()=>{G.sl=[];scr()},1000);return}scr()}
 function unslot(p){ if(G.done||G.sl.length==G.t.length)return;G.sl.splice(p,1);scr()}
+
+// ===== تعاليم دينية إسلامية للأطفال =====
+const PILLARS=[
+["☝️","الشهادتان","أشهد أن لا إله إلا الله وأن محمداً رسول الله"],
+["🕌","الصلاة","نصلي خمس صلوات كل يوم"],
+["💰","الزكاة","نعطي الفقراء من مالنا"],
+["🌙","الصوم","نصوم شهر رمضان"],
+["🕋","الحج","نحج إلى بيت الله لمن استطاع"]];
+const IMAN=[
+["☝️","الإيمان بالله","الله واحد لا شريك له"],
+["🪽","ملائكته","الملائكة خلقهم الله من نور"],
+["📖","كتبه","القرآن كتاب الله"],
+["🕌","رسله","محمد ﷺ خاتم الأنبياء"],
+["🌅","اليوم الآخر","يوم القيامة والحساب"],
+["🌟","القدر","كل شيء بقدر الله خيره وشره"]];
+const DUAS=[
+["🍽️","دعاء قبل الأكل","بسم الله وعلى بركة الله"],
+["😊","دعاء بعد الأكل","الحمد لله الذي أطعمنا وسقانا وجعلنا مسلمين"],
+["🌙","دعاء قبل النوم","باسمك اللهم أموت وأحيا"],
+["☀️","دعاء عند الاستيقاظ","الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور"],
+["🕌","دعاء دخول المسجد","اللهم افتح لي أبواب رحمتك"],
+["🚶","دعاء الخروج من المسجد","اللهم إني أسألك من فضلك"],
+["🌧️","دعاء المطر","اللهم صيباً نافعاً"]];
+const SURAHS=[
+["الفاتحة","بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ (1) الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ (2) الرَّحْمَٰنِ الرَّحِيمِ (3) مَالِكِ يَوْمِ الدِّينِ (4) إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ (5) اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ (6) صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ (7)"],
+["الإخلاص","بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ قُلْ هُوَ اللَّهُ أَحَدٌ (1) اللَّهُ الصَّمَدُ (2) لَمْ يَلِدْ وَلَمْ يُولَدْ (3) وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ (4)"],
+["الفلق","بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ (1) مِن شَرِّ مَا خَلَقَ (2) وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ (3) وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ (4) وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ (5)"],
+["الناس","بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ النَّاسِ (1) مَلِكِ النَّاسِ (2) إِلَٰهِ النَّاسِ (3) مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ (4) الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ (5) مِنَ الْجِنَّةِ وَالنَّاسِ (6)"],
+["الكوثر","بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ (1) فَصَلِّ لِرَبِّكَ وَانْحَرْ (2) إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ (3)"],
+["العصر","بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ وَالْعَصْرِ (1) إِنَّ الْإِنسَانَ لَفِي خُسْرٍ (2) إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ (3)"]];
+const AKHLAQ=[
+["💛","الصدق","قل الصدق دائماً، حتى لو كان صعباً"],
+["🤝","الأمانة","حافظ على أمانة غيرك ولا تأخذ ما ليس لك"],
+["❤️","بر الوالدين","اسمع كلام ماما وبابا وساعدهما"],
+["🌸","مساعدة الآخرين","ساعد أصدقاءك والمحتاجين"],
+["🧼","النظافة","النظافة من الإيمان، اغسل يديك دائماً"],
+["🎁","الكرم","شارك ألعابك وأكلك مع غيرك"],
+["🙏","احترام الكبير","احترم الكبار واعطف على الصغار"]];
+const NAMES=[
+["الله","ربنا وخالقنا"],["الرحمن","كثير الرحمة"],["الرحيم","يرحم عباده"],["الملك","مالك كل شيء"],["القدوس","المنزه عن كل نقص"],["السلام","مصدر السلام والأمان"],["الغفور","يغفر الذنوب"],["الرزاق","يرزق كل المخلوقات"],["العليم","يعلم كل شيء"],["الحكيم","حكيم في كل أفعاله"]];
+const REL_QUIZ=[
+["كم عدد أركان الإسلام؟",["3","4","5"],2],
+["ما أول أركان الإسلام؟",["الصلاة","الشهادتان","الصوم"],1],
+["كم عدد الصلوات في اليوم؟",["3","5","7"],1],
+["ما أول سورة في القرآن؟",["الإخلاص","الناس","الفاتحة"],2],
+["ماذا نقول قبل الأكل؟",["الحمد لله","بسم الله","السلام عليكم"],1],
+["كم عدد أركان الإيمان؟",["5","6","7"],1]];
+const religion=()=>{checkBadges();document.documentElement.dir="rtl";$.className="";$.innerHTML=`<div class="top">${back("main()")}</div><h1>🕌 تعاليم دينية</h1>
+<div class="emoji-row"><span>🌙</span><span>⭐</span><span>🕌</span><span>📖</span><span>🤲</span></div>
+<div class="mas"><b class="anim-dance">🌙</b><div class="bub">يلا نتعلم ديننا الجميل يا بطل! 🕌✨</div></div>
+<button class="btn" style="--c:#00695c" onclick="relList('islam')">🕌 أركان الإسلام الخمسة</button>
+<button class="btn" style="--c:#00897b" onclick="relList('iman')">💚 أركان الإيمان الستة</button>
+<button class="btn" style="--c:#7e57c2" onclick="relDuas()">🤲 أدعية قصيرة</button>
+<button class="btn" style="--c:#1e88e5" onclick="relSurahs()">📖 سور قصيرة</button>
+<button class="btn" style="--c:#ef6c00" onclick="relList('akhlaq')">🌸 أخلاق جميلة</button>
+<button class="btn" style="--c:#c62828" onclick="relNames()">✨ أسماء الله الحسنى</button>
+<button class="btn" style="--c:#f9a825" onclick="relQuiz()">🎯 اختبر نفسك</button>`};
+const relList=k=>{const data=k=="islam"?PILLARS:k=="iman"?IMAN:AKHLAQ;
+ const title=k=="islam"?"🕌 أركان الإسلام":k=="iman"?"💚 أركان الإيمان":"🌸 أخلاق جميلة";
+ $.innerHTML=`<div class="top">${back("religion()")}</div><h1>${title}</h1>
+ ${data.map((x,i)=>`<div class="card anim-slide" style="animation-delay:${i*0.08}s"><span class="rel-ic">${x[0]}</span><div class="rel-title">${i+1} - ${x[1]}</div><div class="rel-note">${x[2]}</div><button class="btn sm" style="--c:#00897b;margin-top:10px" onclick="speak('${x[1]}. ${x[2]}','ar-SA')">🔊 اسمع</button></div>`).join("")}`};
+const relDuas=()=>{$.innerHTML=`<div class="top">${back("religion()")}</div><h1>🤲 أدعية قصيرة</h1><div class="sub">دوس على الدعاء عشان تسمعه وتردده وراه</div>
+ ${DUAS.map((x,i)=>`<div class="card anim-slide" style="animation-delay:${i*0.06}s"><span class="rel-ic">${x[0]}</span><div class="rel-title">${x[1]}</div><div class="dua-text">${x[2]}</div><button class="btn sm" style="--c:#7e57c2;margin-top:10px" onclick="speak('${x[2]}','ar-SA')">🔊 اسمع الدعاء</button></div>`).join("")}`};
+const relSurahs=()=>{$.innerHTML=`<div class="top">${back("religion()")}</div><h1>📖 سور قصيرة</h1><div class="sub">اقرأها مع ماما وبابا، واحفظها آية آية 🌙</div>
+ ${SURAHS.map((x,i)=>`<button class="btn anim-slide" style="--c:#1e88e5;animation-delay:${i*0.06}s" onclick="relSurah(${i})">📖 سورة ${x[0]}</button>`).join("")}`};
+const relSurah=i=>{const s=SURAHS[i];$.innerHTML=`<div class="top">${back("relSurahs()")}</div><h1>📖 سورة ${s[0]}</h1><div class="card"><div class="surah-text">${s[1]}</div></div><div class="rel-note">🌙 اقرأها بصوت جميل، وكررها 3 مرات عشان تحفظها</div><div class="row"><button class="btn" onclick="relSurah(${(i+SURAHS.length-1)%SURAHS.length})">▶ السابقة</button><button class="btn" onclick="relSurah(${(i+1)%SURAHS.length})">التالية ◀</button></div>`};
+const relNames=()=>{$.innerHTML=`<div class="top">${back("religion()")}</div><h1>✨ أسماء الله الحسنى</h1><div class="sub">نتعلم 10 أسماء جميلة من أسماء الله</div>
+ ${NAMES.map((x,i)=>`<div class="card anim-slide" style="animation-delay:${i*0.05}s"><span class="rel-ic">🌟</span><div class="rel-title">${x[0]}</div><div class="rel-note">${x[1]}</div></div>`).join("")}`};
+let RQ;const relQuiz=()=>{RQ={q:0,s:0};relQ()};
+const relQ=()=>{ if(RQ.q>=REL_QUIZ.length){const ok=RQ.s>=4;if(ok&&!S.deenDone){S.deenDone=true;save();checkBadges()}
+  $.innerHTML=`<h1>🏆 أحسنت يا بطل!</h1><div class="card"><div class="word" style="font-size:70px">${"⭐".repeat(RQ.s)}</div><p class="word">${RQ.s} من ${REL_QUIZ.length}</p><div class="fb">🦉 ${ok?"مذهل! أنت بطل التعاليم 🕌🌟":"بداية حلوة! العب تاني وهتبقى الأول 🌈"}</div></div><button class="btn" style="--c:#00695c" onclick="relQuiz()">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="religion()">🕌 التعاليم الدينية</button>`;if(ok)boom();return}
+ const [q,opts,ans]=REL_QUIZ[RQ.q];
+ $.innerHTML=`<div class="top">${back("religion()")}<div class="prog"><i style="width:${RQ.q/REL_QUIZ.length*100}%"></i></div><span class="stars">⭐ ${RQ.s}</span></div>
+ <div class="card anim-pop"><span class="rel-ic">🤔</span><div class="rel-title">${q}</div></div>
+ <div class="opts">${opts.map((o,i)=>`<button class="opt" onclick="relAns(this,${i==ans})">${o}</button>`).join("")}</div><div class="fb" id="fb"></div>`};
+const relAns=(b,ok)=>{ if(ok){b.classList.add("ok");RQ.s++;good();boom();fb(rnd(PRAISE));setTimeout(()=>{RQ.q++;relQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))} };
+
 // ===== ركن الأهل =====
 function parents(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;if(prompt(`ركن الأهل — اكتب الناتج: ${a} + ${b} = ؟`)!=String(a+b))return;
  const m=Object.entries(S.miss).sort((x,y)=>y[1]-x[1]).slice(0,5);
