@@ -87,7 +87,6 @@ h1{animation:bounce 3s ease-in-out infinite}
 .opt.ok{animation:jump .6s ease}
 .letter{animation:bounce 2.2s ease-in-out infinite}
 .mas b{animation:dance 2s ease-in-out infinite}
-.rel-ic{font-size:64px;display:block;animation:bounce 1.8s ease-in-out infinite}
 .rel-title{font-size:clamp(26px,7vw,36px);font-weight:800}
 .dua-text{font-size:clamp(24px,6.5vw,32px);font-weight:800;line-height:1.9;color:#00695c}
 .surah-text{font-size:clamp(24px,6.5vw,30px);font-weight:800;line-height:2.1}
@@ -95,6 +94,16 @@ h1{animation:bounce 3s ease-in-out infinite}
 .emoji-row{font-size:34px;display:flex;gap:14px;justify-content:center}
 .emoji-row span{animation:bounce 1.6s ease-in-out infinite}
 .emoji-row span:nth-child(2){animation-delay:.2s}.emoji-row span:nth-child(3){animation-delay:.4s}.emoji-row span:nth-child(4){animation-delay:.6s}.emoji-row span:nth-child(5){animation-delay:.8s}
+
+/* ===== قسم التعاليم الدينية: هادي من غير أنيميشن ===== */
+.rel-ic{font-size:64px;display:block}
+body.calm .fl,body.calm .cloud{animation:none;opacity:.3}
+body.calm h1{animation:none}
+body.calm .card{animation:none}
+body.calm .rel-ic{animation:none}
+body.calm .mas b{animation:none}
+body.calm .letter{animation:none}
+body.calm .btn:hover{transform:none}
 </style></head>
 <body>
 <span class="cloud" style="top:6%">☁️</span><span class="cloud" style="top:22%;animation-delay:-14s">☁️</span><span class="fl anim-twinkle" style="top:6%;left:6%">🌙</span><span class="fl anim-twinkle" style="top:18%;right:12%;animation-delay:-.6s">⭐</span><span class="fl" style="top:8%;right:4%">☁️</span><span class="fl" style="top:30%;left:3%;animation-delay:-2s">🎈</span><span class="fl" style="bottom:12%;right:5%;animation-delay:-4s">🦋</span><span class="fl anim-twinkle" style="bottom:20%;left:8%;animation-delay:-1s">✨</span>
@@ -119,16 +128,21 @@ const rnd=a=>a[Math.random()*a.length|0];
 let ac;function tone(f,d,t="sine"){try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const good=()=>{new Audio("assets/right.mp3").play().catch(()=>{tone(660,.15);setTimeout(()=>tone(880,.25),150)})},badS=()=>{new Audio("assets/wrong.mp3").play().catch(()=>tone(180,.3,"square"))};
 // سرعة النطق (1 = عادي، كل ما يقلّ يبقى أبطأ) وتأخير بسيط قبل النطق بالملي ثانية
-const RATE={"en-US":.5,"ar-SA":.8},DELAY={"en-US":400,"ar-SA":0};
+const RATE={"en-US":.5,"ar-SA":.8,"ar-EG":.85},DELAY={"en-US":400,"ar-SA":0};
 // لو رفعت ملفات en-*.mp3 في assets غيّر القيمة دي لـ true عشان تتشغّل بدل صوت الجهاز
 const EN_MP3=false;
 // تجهيز أصوات الجهاز (الآيفون بيحمّلها متأخر)
 let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){}};
 try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
+// ===== الصوت المصري: نختار صوت ar-EG لو موجود على الجهاز، ولو مش موجود نرجع للعربي العادي =====
+const egVoice=()=>{try{loadV()}catch(e){};return VOICES.find(v=>v.lang&&v.lang.replace("_","-").toLowerCase()=="ar-eg")||VOICES.find(v=>/egypt|مصر|egyptian/i.test(v.name||""))||null};
+const testVoice=()=>{const ev=egVoice();toast(ev?"🎙️ الصوت المصري شغال: "+ev.name:"🎙️ مفيش صوت مصري على الجهاز ده، هيشتغل الصوت العربي العادي");speak("أهلاً يا بطل! يلا نتعلم الحروف سوا","ar-SA")};
 // الآيفون بيمنع النطق لحد أول لمسة، فنفتحه بنطق صامت عند أول ضغطة
 let unlocked=false;const unlock=()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}};
 ["pointerdown","touchstart","click"].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
-function speak(text,lg){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lg;u.rate=RATE[lg]||1;
+function speak(text,lg){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
+ if((lg||"").slice(0,2)=="ar"){const ev=egVoice();if(ev){u.lang="ar-EG";u.voice=ev;u.rate=RATE["ar-EG"]||.85;ss.speak(u);return}}
+ u.lang=lg;u.rate=RATE[lg]||1;
  const v=VOICES.find(x=>x.lang.replace("_","-")==lg)||VOICES.find(x=>x.lang.slice(0,2)==lg.slice(0,2));if(v)u.voice=v;
  DELAY[lg]?setTimeout(()=>ss.speak(u),DELAY[lg]):ss.speak(u)}catch(e){}}
 function say(file,text,lg){lg=lg||"ar-SA";
@@ -160,17 +174,18 @@ function inst(){ if(deferred){deferred.prompt();return}
 const instBtn=()=>installed()?"":`<button class="btn sm" style="--c:#00897b" onclick="inst()">📲 ثبّت التطبيق على جهازك</button>`;
 const greet=()=>{const h=new Date().getHours(),g=h<12?"صباح الخير":h<18?"مساء الخير":"مساء النور";return S.played?`${g} يا بطل! معاك ${S.stars} نجمة ⭐ يلا نكمّل!`:`${g}! أنا البومة حكيم 🦉 يلا نتعلم الحروف سوا!`}
 // الصفحة الرئيسية: اختيار اللغة
-const main=()=>{checkBadges();document.documentElement.dir="rtl";$.className="";$.innerHTML=`<h1>🌈 مغامرة الحروف</h1>
+const main=()=>{checkBadges();document.body.classList.remove("calm");document.documentElement.dir="rtl";$.className="";$.innerHTML=`<h1>🌈 مغامرة الحروف</h1>
 <div class="mas"><b>🦉</b><div class="bub">${greet()}</div></div>
 <button class="btn" style="--c:#2e7d32;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="setLang('ar')">📗 تعلّم العربية</button>
 <button class="btn" style="--c:#c62828;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="setLang('en')">📕 تعلّم الإنجليزية</button>
-<button class="btn anim-wiggle" style="--c:#00695c;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="religion()">🕌 تعاليم دينية</button>
+<button class="btn" style="--c:#00695c;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="religion()">🕌 تعاليم دينية</button>
 <div class="emoji-row"><span>🌙</span><span>⭐</span><span>🕌</span><span>🐰</span><span>🎈</span></div>
 <div class="badges">${BD.map(b=>`<span class="bd ${S.badges.includes(b.id)?"":"off"}">${b.ic} ${b.t}</span>`).join("")}</div>
 ${instBtn()}
+<button class="btn sm" style="--c:#00897b" onclick="testVoice()">🎙️ جرّب الصوت المصري</button>
 <button class="btn sm" style="--c:#546e7a" onclick="parents()">👨‍👩‍👧 ركن الأهل</button>`};
 // قائمة اللغة المختارة
-const home=()=>{checkBadges();const en=LANG=="en";$.innerHTML=`<div class="top">${back("main()")}</div><h1>${en?"📕 تعلّم الإنجليزية":"📗 تعلّم العربية"}</h1>
+const home=()=>{checkBadges();document.body.classList.remove("calm");const en=LANG=="en";$.innerHTML=`<div class="top">${back("main()")}</div><h1>${en?"📕 تعلّم الإنجليزية":"📗 تعلّم العربية"}</h1>
 <button class="btn" style="--c:#43a047" onclick="lvl1()">📚 تعلّم الحروف</button>
 ${Object.entries(GAMES).map(([k,g])=>`<button class="btn" style="--c:${g.c}" onclick="diff('${k}')">${g.ic} ${g.t}</button>`).join("")}
 ${instBtn()}`};
@@ -265,9 +280,8 @@ const REL_QUIZ=[
 ["ما أول سورة في القرآن؟",["الإخلاص","الناس","الفاتحة"],2],
 ["ماذا نقول قبل الأكل؟",["الحمد لله","بسم الله","السلام عليكم"],1],
 ["كم عدد أركان الإيمان؟",["5","6","7"],1]];
-const religion=()=>{checkBadges();document.documentElement.dir="rtl";$.className="";$.innerHTML=`<div class="top">${back("main()")}</div><h1>🕌 تعاليم دينية</h1>
-<div class="emoji-row"><span>🌙</span><span>⭐</span><span>🕌</span><span>📖</span><span>🤲</span></div>
-<div class="mas"><b class="anim-dance">🌙</b><div class="bub">يلا نتعلم ديننا الجميل يا بطل! 🕌✨</div></div>
+const religion=()=>{checkBadges();document.body.classList.add("calm");document.documentElement.dir="rtl";$.className="";$.innerHTML=`<div class="top">${back("main()")}</div><h1>🕌 تعاليم دينية</h1>
+<div class="mas"><b>🌙</b><div class="bub">يلا نتعلم ديننا الجميل يا بطل! 🕌</div></div>
 <button class="btn" style="--c:#00695c" onclick="relList('islam')">🕌 أركان الإسلام الخمسة</button>
 <button class="btn" style="--c:#00897b" onclick="relList('iman')">💚 أركان الإيمان الستة</button>
 <button class="btn" style="--c:#7e57c2" onclick="relDuas()">🤲 أدعية قصيرة</button>
@@ -278,20 +292,20 @@ const religion=()=>{checkBadges();document.documentElement.dir="rtl";$.className
 const relList=k=>{const data=k=="islam"?PILLARS:k=="iman"?IMAN:AKHLAQ;
  const title=k=="islam"?"🕌 أركان الإسلام":k=="iman"?"💚 أركان الإيمان":"🌸 أخلاق جميلة";
  $.innerHTML=`<div class="top">${back("religion()")}</div><h1>${title}</h1>
- ${data.map((x,i)=>`<div class="card anim-slide" style="animation-delay:${i*0.08}s"><span class="rel-ic">${x[0]}</span><div class="rel-title">${i+1} - ${x[1]}</div><div class="rel-note">${x[2]}</div><button class="btn sm" style="--c:#00897b;margin-top:10px" onclick="speak('${x[1]}. ${x[2]}','ar-SA')">🔊 اسمع</button></div>`).join("")}`};
+ ${data.map((x,i)=>`<div class="card" style="animation-delay:${i*0.08}s"><span class="rel-ic">${x[0]}</span><div class="rel-title">${i+1} - ${x[1]}</div><div class="rel-note">${x[2]}</div><button class="btn sm" style="--c:#00897b;margin-top:10px" onclick="speak('${x[1]}. ${x[2]}','ar-SA')">🔊 اسمع</button></div>`).join("")}`};
 const relDuas=()=>{$.innerHTML=`<div class="top">${back("religion()")}</div><h1>🤲 أدعية قصيرة</h1><div class="sub">دوس على الدعاء عشان تسمعه وتردده وراه</div>
- ${DUAS.map((x,i)=>`<div class="card anim-slide" style="animation-delay:${i*0.06}s"><span class="rel-ic">${x[0]}</span><div class="rel-title">${x[1]}</div><div class="dua-text">${x[2]}</div><button class="btn sm" style="--c:#7e57c2;margin-top:10px" onclick="speak('${x[2]}','ar-SA')">🔊 اسمع الدعاء</button></div>`).join("")}`};
+ ${DUAS.map((x,i)=>`<div class="card" style="animation-delay:${i*0.06}s"><span class="rel-ic">${x[0]}</span><div class="rel-title">${x[1]}</div><div class="dua-text">${x[2]}</div><button class="btn sm" style="--c:#7e57c2;margin-top:10px" onclick="speak('${x[2]}','ar-SA')">🔊 اسمع الدعاء</button></div>`).join("")}`};
 const relSurahs=()=>{$.innerHTML=`<div class="top">${back("religion()")}</div><h1>📖 سور قصيرة</h1><div class="sub">اقرأها مع ماما وبابا، واحفظها آية آية 🌙</div>
- ${SURAHS.map((x,i)=>`<button class="btn anim-slide" style="--c:#1e88e5;animation-delay:${i*0.06}s" onclick="relSurah(${i})">📖 سورة ${x[0]}</button>`).join("")}`};
+ ${SURAHS.map((x,i)=>`<button class="btn" style="--c:#1e88e5;animation-delay:${i*0.06}s" onclick="relSurah(${i})">📖 سورة ${x[0]}</button>`).join("")}`};
 const relSurah=i=>{const s=SURAHS[i];$.innerHTML=`<div class="top">${back("relSurahs()")}</div><h1>📖 سورة ${s[0]}</h1><div class="card"><div class="surah-text">${s[1]}</div></div><div class="rel-note">🌙 اقرأها بصوت جميل، وكررها 3 مرات عشان تحفظها</div><div class="row"><button class="btn" onclick="relSurah(${(i+SURAHS.length-1)%SURAHS.length})">▶ السابقة</button><button class="btn" onclick="relSurah(${(i+1)%SURAHS.length})">التالية ◀</button></div>`};
 const relNames=()=>{$.innerHTML=`<div class="top">${back("religion()")}</div><h1>✨ أسماء الله الحسنى</h1><div class="sub">نتعلم 10 أسماء جميلة من أسماء الله</div>
- ${NAMES.map((x,i)=>`<div class="card anim-slide" style="animation-delay:${i*0.05}s"><span class="rel-ic">🌟</span><div class="rel-title">${x[0]}</div><div class="rel-note">${x[1]}</div></div>`).join("")}`};
+ ${NAMES.map((x,i)=>`<div class="card" style="animation-delay:${i*0.05}s"><span class="rel-ic">🌟</span><div class="rel-title">${x[0]}</div><div class="rel-note">${x[1]}</div></div>`).join("")}`};
 let RQ;const relQuiz=()=>{RQ={q:0,s:0};relQ()};
 const relQ=()=>{ if(RQ.q>=REL_QUIZ.length){const ok=RQ.s>=4;if(ok&&!S.deenDone){S.deenDone=true;save();checkBadges()}
   $.innerHTML=`<h1>🏆 أحسنت يا بطل!</h1><div class="card"><div class="word" style="font-size:70px">${"⭐".repeat(RQ.s)}</div><p class="word">${RQ.s} من ${REL_QUIZ.length}</p><div class="fb">🦉 ${ok?"مذهل! أنت بطل التعاليم 🕌🌟":"بداية حلوة! العب تاني وهتبقى الأول 🌈"}</div></div><button class="btn" style="--c:#00695c" onclick="relQuiz()">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="religion()">🕌 التعاليم الدينية</button>`;if(ok)boom();return}
  const [q,opts,ans]=REL_QUIZ[RQ.q];
  $.innerHTML=`<div class="top">${back("religion()")}<div class="prog"><i style="width:${RQ.q/REL_QUIZ.length*100}%"></i></div><span class="stars">⭐ ${RQ.s}</span></div>
- <div class="card anim-pop"><span class="rel-ic">🤔</span><div class="rel-title">${q}</div></div>
+ <div class="card"><span class="rel-ic">🤔</span><div class="rel-title">${q}</div></div>
  <div class="opts">${opts.map((o,i)=>`<button class="opt" onclick="relAns(this,${i==ans})">${o}</button>`).join("")}</div><div class="fb" id="fb"></div>`};
 const relAns=(b,ok)=>{ if(ok){b.classList.add("ok");RQ.s++;good();boom();fb(rnd(PRAISE));setTimeout(()=>{RQ.q++;relQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))} };
 
