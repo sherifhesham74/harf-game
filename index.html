@@ -145,7 +145,6 @@ let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){}
 try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 // ===== الصوت المصري: نختار صوت ar-EG لو موجود على الجهاز، ولو مش موجود نرجع للعربي العادي =====
 const egVoice=()=>{try{loadV()}catch(e){};return VOICES.find(v=>v.lang&&v.lang.replace("_","-").toLowerCase()=="ar-eg")||VOICES.find(v=>/egypt|مصر|egyptian/i.test(v.name||""))||null};
-const testVoice=()=>{toast("🎙️ النطق الفصيح شغال — والصوت المصري لسه مستني الموافقة");speak("أَهْلاً يَا بَطَلُ! هَيَّا نَتَعَلَّمِ الْحُرُوفَ مَعًا","ar-SA")};
 const shareGame=()=>{const u=location.href.split("#")[0],t="🌈 مغامرة الحروف — لعبة مجانية تعلّم طفلك الحروف العربية والإنجليزية والتعاليم الدينية بصوت طفل 👶";if(navigator.share){navigator.share({title:"مغامرة الحروف",text:t,url:u}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(t+" "+u).then(()=>toast("✅ تم نسخ رابط اللعبة — ابعته لأصحابك!")).catch(()=>toast("رابط اللعبة: "+u))}else{toast("رابط اللعبة: "+u)}};
 // الآيفون بيمنع النطق لحد أول لمسة، فنفتحه بنطق صامت عند أول ضغطة
 let unlocked=false;const unlock=()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}};
@@ -203,7 +202,6 @@ const main=()=>{checkBadges();document.body.classList.remove("calm");document.do
 <div class="emoji-row"><span>🌙</span><span>⭐</span><span>🕌</span><span>🐰</span><span>🎈</span></div>
 <div class="badges">${BD.map(b=>`<span class="bd ${S.badges.includes(b.id)?"":"off"}">${b.ic} ${b.t}</span>`).join("")}</div>
 ${instBtn()}
-<button class="btn sm" style="--c:#00897b" onclick="testVoice()">🎙️ جرّب النطق الفصيح</button>
 <button class="btn sm" style="--c:#546e7a" onclick="parents()">👨‍👩‍👧 ركن الأهل</button>
 <button class="btn sm" style="--c:#ef6c00" onclick="shareGame()">📤 شارك اللعبة مع أصحابك</button>`};
 // قائمة اللغة المختارة
