@@ -104,6 +104,35 @@ body.calm .rel-ic{animation:none}
 body.calm .mas b{animation:none}
 body.calm .letter{animation:none}
 body.calm .btn:hover{transform:none}
+
+/* ===== الوضع الليلي ===== */
+body.dark{background:linear-gradient(#1a237e,#283593 45%,#37474f 80%,#263238)fixed}
+body.dark{--ink:#eceff1;--card:#37474f}
+body.dark .sub,body.dark .fb,body.dark footer,body.dark .rel-note{color:#90caf9}
+body.dark .card{border-color:#546e7a}
+body.dark .opt{background:#455a64;border-color:#78909c;color:#eceff1}
+body.dark .tile{background:#455a64;border-color:#78909c;color:#eceff1}
+body.dark .slot{background:#546e7a}
+body.dark .bub{background:#455a64;color:#eceff1}
+body.dark .bd{background:#455a64;color:#eceff1}
+body.dark .stars{background:#455a64;color:#eceff1}
+body.dark .prog{background:#455a64}
+body.dark table{background:#37474f;color:#eceff1}
+body.dark .cand{background:#455a64;color:#eceff1;border-color:#78909c}
+body.dark .dua-text{color:#80cbc4}
+body.dark .surah-text{color:#eceff1}
+body.dark footer b{color:#ef9a9a}
+body.dark .swatch{border-color:#eceff1}
+body.dark .drawbox{border-color:#78909c}
+body.dark canvas{border-color:#78909c}
+/* ===== ألعاب جديدة ===== */
+.swatch{width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 #0002;cursor:pointer}
+.swatch.on{outline:4px solid #ff7043;outline-offset:2px}
+.drawbox{background:#fff;border-radius:20px;padding:10px;width:100%}
+.drawbox canvas{width:100%;height:300px;border:3px solid #90a4ae;border-radius:14px;touch-action:none;background:#fff;display:block}
+.cp{position:relative;width:100%;max-width:340px;height:240px;margin:8px auto}
+.cp-part{position:absolute;border:3px solid #90a4ae;cursor:pointer;background:#fff}
+
 </style></head>
 <body>
 <span class="cloud" style="top:6%">☁️</span><span class="cloud" style="top:22%;animation-delay:-14s">☁️</span><span class="fl anim-twinkle" style="top:6%;left:6%">🌙</span><span class="fl anim-twinkle" style="top:18%;right:12%;animation-delay:-.6s">⭐</span><span class="fl" style="top:8%;right:4%">☁️</span><span class="fl" style="top:30%;left:3%;animation-delay:-2s">🎈</span><span class="fl" style="bottom:12%;right:5%;animation-delay:-4s">🦋</span><span class="fl anim-twinkle" style="bottom:20%;left:8%;animation-delay:-1s">✨</span>
@@ -125,6 +154,13 @@ const LE=[["A","apple","🍎","eigh","أ","تفاحة"],["B","ball","⚽","bee",
 .map(([l,w,e,n,ar,m])=>({l,w,e,f:"en-"+w,s:"en-"+w,ls:"en-"+l,lt:n,st:w,lg:"en-US",m,big:l+" "+l.toLowerCase()}));
 let L=LA,LANG="ar";
 const $=document.getElementById("app");
+// ===== الوضع الليلي: بيتحفظ على الجهاز =====
+const THEME_KEY="harf-theme";let THEME="light";try{THEME=localStorage.getItem(THEME_KEY)||"light"}catch(e){}
+function applyTheme(){document.body.classList.toggle("dark",THEME=="dark");const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=THEME=="dark"?"#1a237e":"#29b6f6";document.querySelectorAll("[data-tbtn]").forEach(b=>b.textContent=THEME=="dark"?"☀️ الوضع النهاري":"🌙 الوضع الليلي")}
+function toggleTheme(){THEME=THEME=="dark"?"light":"dark";try{localStorage.setItem(THEME_KEY,THEME)}catch(e){}applyTheme()}
+const themeBtn=()=>`<button class="btn sm" data-tbtn style="--c:#37474f" onclick="toggleTheme()">${THEME=="dark"?"☀️ الوضع النهاري":"🌙 الوضع الليلي"}</button>`;
+applyTheme();
+
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const rnd=a=>a[Math.random()*a.length|0];
 let ac;function tone(f,d,t="sine"){try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
@@ -203,11 +239,13 @@ const main=()=>{checkBadges();document.body.classList.remove("calm");document.do
 <div class="badges">${BD.map(b=>`<span class="bd ${S.badges.includes(b.id)?"":"off"}">${b.ic} ${b.t}</span>`).join("")}</div>
 ${instBtn()}
 <button class="btn sm" style="--c:#546e7a" onclick="parents()">👨‍👩‍👧 ركن الأهل</button>
-<button class="btn sm" style="--c:#ef6c00" onclick="shareGame()">📤 شارك اللعبة مع أصحابك</button>`};
+<button class="btn sm" style="--c:#ef6c00" onclick="shareGame()">📤 شارك اللعبة مع أصحابك</button>
+${themeBtn()}`};
 // قائمة اللغة المختارة
-const home=()=>{checkBadges();document.body.classList.remove("calm");const en=LANG=="en";$.innerHTML=`<div class="top">${back("main()")}</div><h1>${en?"📕 تعلّم الإنجليزية":"📗 تعلّم العربية"}</h1>
+const home=()=>{checkBadges();document.body.classList.remove("calm");const en=LANG=="en";$.innerHTML=`<div class="top">${back("main()")}<span style="flex:1"></span>${themeBtn()}</div><h1>${en?"📕 تعلّم الإنجليزية":"📗 تعلّم العربية"}</h1>
 <button class="btn" style="--c:#43a047" onclick="lvl1()">📚 تعلّم الحروف</button>
 ${Object.entries(GAMES).map(([k,g])=>`<button class="btn" style="--c:${g.c}" onclick="diff('${k}')">${g.ic} ${g.t}</button>`).join("")}
+<button class="btn" style="--c:#ff7043" onclick="ngMenu()">🎮 ألعاب جديدة</button>
 ${instBtn()}`};
 const back=(f="home()")=>`<button class="btn sm" data-f="${f}" onclick="goBack(this)">⬅ رجوع</button>`;
 function stars(k){const b=S.best[k]||0;return b?"⭐".repeat(b)+"☆".repeat(3-b):"☆☆☆"}
@@ -300,7 +338,7 @@ const REL_QUIZ=[
 ["ما أول سورة في القرآن؟",["الإخلاص","الناس","الفاتحة"],2],
 ["ماذا نقول قبل الأكل؟",["الحمد لله","بسم الله","السلام عليكم"],1],
 ["كم عدد أركان الإيمان؟",["5","6","7"],1]];
-const religion=()=>{checkBadges();document.body.classList.add("calm");document.documentElement.dir="rtl";$.className="";$.innerHTML=`<div class="top">${back("main()")}</div><h1>🕌 تعاليم دينية</h1>
+const religion=()=>{checkBadges();document.body.classList.add("calm");document.documentElement.dir="rtl";$.className="";$.innerHTML=`<div class="top">${back("main()")}<span style="flex:1"></span>${themeBtn()}</div><h1>🕌 تعاليم دينية</h1>
 <div class="mas"><b>🌙</b><div class="bub">يلا نتعلم ديننا الجميل يا بطل! 🕌</div></div>
 <button class="btn" style="--c:#00695c" onclick="relList('islam')">🕌 أركان الإسلام الخمسة</button>
 <button class="btn" style="--c:#00897b" onclick="relList('iman')">💚 أركان الإيمان الستة</button>
@@ -329,6 +367,137 @@ const relQ=()=>{ if(RQ.q>=REL_QUIZ.length){const ok=RQ.s>=4;if(ok&&!S.deenDone){
  <div class="opts">${opts.map((o,i)=>`<button class="opt" onclick="relAns(this,${i==ans})">${o}</button>`).join("")}</div><div class="fb" id="fb"></div>`};
 const relAns=(b,ok)=>{ if(ok){b.classList.add("ok");RQ.s++;good();boom();fb(rnd(PRAISE));setTimeout(()=>{RQ.q++;relQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))} };
 
+
+// ===== ألعاب جديدة: ألوان وأرقام وذاكرة وأشكال وحيوانات ومين المختلف ورسم =====
+let NG={};
+function ngEnd(s,total,replay,backFn,msg){$.innerHTML=`<h1>🏆 ${msg||"أحسنت يا بطل!"}</h1><div class="card"><div class="word" style="font-size:70px">⭐</div><p class="word">جمعت ${s} نجمة</p><p class="fb">🦉 ${s>=total?"مذهل! أنت نجم الألعاب 🌟":s>=Math.ceil(total/2)?"شاطر جداً! كمّل وهتبقى الأول 💪":"بداية حلوة! العب تاني وهتتحسن 🌈"}</p></div><button class="btn" style="--c:#43a047" onclick="${replay}">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="${backFn}">🎮 ألعاب جديدة</button>`;boom();checkBadges()}
+const ngMenu=()=>{document.body.classList.remove("calm");$.innerHTML=`<div class="top">${back("home()")}</div><h1>🎮 ألعاب جديدة</h1><div class="sub">اختار لعبة يا بطل!</div>
+<button class="btn" style="--c:#e53935" onclick="ngColors()">🎨 الألوان</button>
+<button class="btn" style="--c:#1e88e5" onclick="ngNums()">🔢 العد والأرقام</button>
+<button class="btn" style="--c:#8e24aa" onclick="ngMemory()">🧠 لعبة الذاكرة</button>
+<button class="btn" style="--c:#00acc1" onclick="ngShapes()">🔷 الأشكال</button>
+<button class="btn" style="--c:#43a047" onclick="ngAnimals()">🐶 الحيوانات</button>
+<button class="btn" style="--c:#fb8c00" onclick="ngOdd()">🔍 مين المختلف؟</button>
+<button class="btn" style="--c:#d81b60" onclick="ngDraw()">✏️ رسم وتلوين</button>`};
+// ----- الألوان -----
+const COLORS=[["أحمر","red","#e53935"],["أزرق","blue","#1e88e5"],["أخضر","green","#43a047"],["أصفر","yellow","#fdd835"],["برتقالي","orange","#fb8c00"],["بنفسجي","purple","#8e24aa"],["وردي","pink","#ec407a"],["بني","brown","#795548"],["أسود","black","#37474f"],["أبيض","white","#ffffff"]];
+const cName=c=>LANG=="en"?c[1]:c[0];
+const cTxt=c=>["#ffffff","#fdd835"].includes(c[2])?"#4e342e":"#fff";
+function ngColors(){$.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>🎨 الألوان</h1><div class="sub">${LANG=="en"?"Tap a color to hear its name":"دوس على أي لون واسمع اسمه"}</div>
+<div class="grid" style="grid-template-columns:repeat(2,1fr)">${COLORS.map((c,i)=>`<button class="opt" style="background:${c[2]};color:${cTxt(c)};min-height:90px" onclick="ngSayColor(${i})">${cName(c)}</button>`).join("")}</div>
+<button class="btn" style="--c:#e53935" onclick="ngColorsPlay()">🎮 ${LANG=="en"?"Play: tap the right color":"العب: اضغط على اللون الصح"}</button>`}
+function ngSayColor(i){const c=COLORS[i];speak(cName(c),LANG=="en"?"en-US":"ar-SA")}
+function ngColorsPlay(){NG={q:0,s:0};ngColorsQ()}
+function ngColorsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngColorsPlay()","ngMenu()");return}
+ const ans=rnd(COLORS),opts=sh([ans,...sh(COLORS.filter(c=>c!==ans)).slice(0,2)]),nm=cName(ans);
+ $.innerHTML=`<div class="top">${back("ngColors()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
+ <div class="card"><div class="word">${LANG=="en"?"Tap the color":"اضغط على اللون"}<br><span style="color:${ans[2]};${ans[2]=="#ffffff"?"-webkit-text-stroke:1px #999;":""}">${nm}</span> 🎨</div>
+ <button class="btn sm" style="--c:#ef6c00" onclick="speak('${nm}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the color":"اسمع اسم اللون"}</button></div>
+ <div class="opts c3">${opts.map(c=>`<button class="opt" style="background:${c[2]};min-height:110px" data-ok="${c===ans?1:0}" onclick="ngPickColor(this)">&nbsp;</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+ speak(nm,LANG=="en"?"en-US":"ar-SA")}
+function ngPickColor(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngColorsQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+// ----- العد والأرقام -----
+const NUMS=[["واحد","one",1],["اثنان","two",2],["ثلاثة","three",3],["أربعة","four",4],["خمسة","five",5],["ستة","six",6],["سبعة","seven",7],["ثمانية","eight",8],["تسعة","nine",9],["عشرة","ten",10]];
+const nName=n=>LANG=="en"?n[1]:n[0];
+function ngNums(){$.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>🔢 العد والأرقام</h1><div class="sub">${LANG=="en"?"Tap a number to hear it":"دوس على أي رقم واسمعه"}</div>
+<div class="grid" style="grid-template-columns:repeat(2,1fr)">${NUMS.map((n,i)=>`<button class="opt" style="min-height:90px" onclick="ngSayNum(${i})"><span style="font-size:clamp(40px,12vw,60px)">${n[2]}</span><br><span style="font-size:22px">${nName(n)}</span></button>`).join("")}</div>
+<button class="btn" style="--c:#1e88e5" onclick="ngNumsPlay()">🎮 ${LANG=="en"?"Play: count and pick":"العب: عدّ واختار الرقم الصح"}</button>`}
+function ngSayNum(i){const n=NUMS[i];speak(nName(n),LANG=="en"?"en-US":"ar-SA")}
+function ngNumsPlay(){NG={q:0,s:0};ngNumsQ()}
+function ngNumsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngNumsPlay()","ngMenu()");return}
+ const n=1+Math.random()*8|0,em=rnd(["⭐","🍎","⚽","🐱","🌻"]),opts=sh([n,...sh([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==n)).slice(0,2)]);
+ $.innerHTML=`<div class="top">${back("ngNums()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
+ <div class="card"><div style="font-size:clamp(44px,13vw,64px);line-height:1.3">${em.repeat(n)}</div><div class="word">${LANG=="en"?"How many?":"كم واحدة؟"} 🤔</div>
+ <button class="btn sm" style="--c:#ef6c00" onclick="speak('${LANG=="en"?"How many?":"كم واحدة؟"}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the question":"اسمع السؤال"}</button></div>
+ <div class="opts c3">${opts.map(x=>`<button class="opt" data-ok="${x==n?1:0}" onclick="ngPickNum(this)">${x}</button>`).join("")}</div><div class="fb" id="fb"></div>`}
+function ngPickNum(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngNumsQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+// ----- لعبة الذاكرة -----
+const MEM_EM=["🐶","🐱","🦁","🐰","🍎","🍇","⚽","🌻"];
+function ngMemory(){NG={deck:sh([...MEM_EM,...MEM_EM]),open:[],done:[],moves:0,lock:false};
+ $.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>🧠 لعبة الذاكرة</h1><div class="sub">${LANG=="en"?"Flip two matching cards!":"افتح بطاقتين متشابهتين! 👀"}</div>
+ <div class="grid" style="grid-template-columns:repeat(4,1fr)">${NG.deck.map((e,i)=>`<button class="opt" id="mc${i}" onclick="ngFlip(${i})" style="min-height:84px;font-size:44px;padding:4px">❓</button>`).join("")}</div>
+ <div class="fb" id="fb">${LANG=="en"?"Tries: 0":"المحاولات: 0"}</div>`}
+function ngFlip(i){const g=NG;if(g.lock||g.done.includes(i)||g.open.includes(i))return;const b=document.getElementById("mc"+i);if(!b)return;b.textContent=g.deck[i];g.open.push(i);
+ if(g.open.length<2)return;g.moves++;const fbEl=document.getElementById("fb");if(fbEl)fbEl.textContent=(LANG=="en"?"Tries: ":"المحاولات: ")+g.moves;const a=g.open[0],c=g.open[1];
+ if(g.deck[a]==g.deck[c]){g.done.push(a,c);["mc"+a,"mc"+c].forEach(id=>document.getElementById(id).classList.add("ok"));good();g.open=[];
+  if(g.done.length==16){S.stars+=3;save();setTimeout(()=>ngEnd(3,3,"ngMemory()","ngMenu()","🎉 خلصت كل البطاقات!"),700)}}
+ else{g.lock=true;setTimeout(()=>{const ba=document.getElementById("mc"+a),bc=document.getElementById("mc"+c);if(ba)ba.textContent="❓";if(bc)bc.textContent="❓";g.open=[];g.lock=false},900)}}
+// ----- الأشكال -----
+const SHAPES=[["دائرة","circle","🔵"],["مربع","square","🟧"],["مثلث","triangle","🔺"],["مستطيل","rectangle","▭"],["نجمة","star","⭐"],["قلب","heart","❤️"]];
+const shName=s=>LANG=="en"?s[1]:s[0];
+function ngShapes(){$.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>🔷 الأشكال</h1><div class="sub">${LANG=="en"?"Tap a shape to hear its name":"دوس على أي شكل واسمع اسمه"}</div>
+<div class="grid" style="grid-template-columns:repeat(2,1fr)">${SHAPES.map((s,i)=>`<button class="opt" style="min-height:100px" onclick="ngSayShape(${i})"><span style="font-size:clamp(44px,13vw,64px)">${s[2]}</span><br><span style="font-size:22px">${shName(s)}</span></button>`).join("")}</div>
+<button class="btn" style="--c:#00acc1" onclick="ngShapesPlay()">🎮 ${LANG=="en"?"Play: tap the right shape":"العب: اضغط على الشكل الصح"}</button>`}
+function ngSayShape(i){const s=SHAPES[i];speak(shName(s),LANG=="en"?"en-US":"ar-SA")}
+function ngShapesPlay(){NG={q:0,s:0};ngShapesQ()}
+function ngShapesQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngShapesPlay()","ngMenu()");return}
+ const ans=rnd(SHAPES),opts=sh([ans,...sh(SHAPES.filter(s=>s!==ans)).slice(0,2)]),nm=shName(ans);
+ $.innerHTML=`<div class="top">${back("ngShapes()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
+ <div class="card"><div class="word">${LANG=="en"?"Tap the":"اضغط على"} ${nm} 🤔</div>
+ <button class="btn sm" style="--c:#ef6c00" onclick="speak('${nm}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the name":"اسمع اسم الشكل"}</button></div>
+ <div class="opts c3">${opts.map(s=>`<button class="opt" style="min-height:110px;font-size:clamp(44px,13vw,64px)" data-ok="${s===ans?1:0}" onclick="ngPickShape(this)">${s[2]}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+ speak(nm,LANG=="en"?"en-US":"ar-SA")}
+function ngPickShape(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngShapesQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+// ----- الحيوانات -----
+const ANIMALS=[["كلب","dog","🐶"],["قطة","cat","🐱"],["أسد","lion","🦁"],["عصفور","bird","🐦"],["سمكة","fish","🐟"],["أرنب","rabbit","🐰"],["حصان","horse","🐴"],["بطة","duck","🦆"],["فيل","elephant","🐘"],["قرد","monkey","🐒"],["زرافة","giraffe","🦒"],["بقرة","cow","🐄"]];
+const anName=a=>LANG=="en"?a[1]:a[0];
+function ngAnimals(){$.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>🐶 الحيوانات</h1><div class="sub">${LANG=="en"?"Tap an animal to hear its name":"دوس على أي حيوان واسمع اسمه"}</div>
+<div class="grid" style="grid-template-columns:repeat(2,1fr)">${ANIMALS.map((a,i)=>`<button class="opt" style="min-height:100px" onclick="ngSayAnimal(${i})"><span style="font-size:clamp(44px,13vw,64px)">${a[2]}</span><br><span style="font-size:22px">${anName(a)}</span></button>`).join("")}</div>
+<button class="btn" style="--c:#43a047" onclick="ngAnimalsPlay()">🎮 ${LANG=="en"?"Play: where is the animal?":"العب: فين الحيوان؟"}</button>`}
+function ngSayAnimal(i){const a=ANIMALS[i];speak(anName(a),LANG=="en"?"en-US":"ar-SA")}
+function ngAnimalsPlay(){NG={q:0,s:0};ngAnimalsQ()}
+function ngAnimalsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngAnimalsPlay()","ngMenu()");return}
+ const ans=rnd(ANIMALS),opts=sh([ans,...sh(ANIMALS.filter(a=>a!==ans)).slice(0,2)]),nm=anName(ans);
+ $.innerHTML=`<div class="top">${back("ngAnimals()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
+ <div class="card"><div class="word">${LANG=="en"?"Where is the":"فين"} ${nm}؟ ${ans[2]}</div>
+ <button class="btn sm" style="--c:#ef6c00" onclick="speak('${nm}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the name":"اسمع اسم الحيوان"}</button></div>
+ <div class="opts c3">${opts.map(a=>`<button class="opt" style="min-height:110px;font-size:clamp(44px,13vw,64px)" data-ok="${a===ans?1:0}" onclick="ngPickAnimal(this)">${a[2]}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+ speak(nm,LANG=="en"?"en-US":"ar-SA")}
+function ngPickAnimal(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngAnimalsQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+// ----- مين المختلف؟ -----
+const ODD_SETS=[
+ {items:["🐶","🐱","🐰","🍎"],odd:3,why:["التفاحة فاكهة، والباقي حيوانات!","The apple is a fruit, the others are animals!"]},
+ {items:["🍎","🍌","🍇","🐶"],odd:3,why:["الكلب حيوان، والباقي فواكه!","The dog is an animal, the others are fruits!"]},
+ {items:["🔴","🔵","🟢","⭐"],odd:3,why:["النجمة شكل، والباقي دوائر ملونة!","The star is a shape, the others are colored circles!"]},
+ {items:["🚗","🚕","🚌","🍎"],odd:3,why:["التفاحة مش عربية!","The apple is not a car!"]},
+ {items:["☀️","🌙","⭐","🐟"],odd:3,why:["السمكة في المية، والباقي في السما!","The fish lives in water, the others are in the sky!"]},
+ {items:["👕","👖","👗","🍕"],odd:3,why:["البيتزا أكل، والباقي هدوم!","The pizza is food, the others are clothes!"]},
+ {items:["🐘","🦁","🐴","🚗"],odd:3,why:["العربية مش حيوان!","The car is not an animal!"]},
+ {items:["🍓","🍒","🍉","🥕"],odd:3,why:["الجزر خضار، والباقي فواكه!","The carrot is a vegetable, the others are fruits!"]},
+ {items:["⚽","🏀","🎾","📖"],odd:3,why:["الكتاب مش كورة!","The book is not a ball!"]},
+ {items:["🌻","🌹","🌷","🐝"],odd:3,why:["النحلة حشرة، والباقي ورد!","The bee is an insect, the others are flowers!"]}];
+function ngOdd(){NG={q:0,s:0,sets:sh(ODD_SETS).slice(0,5)};ngOddQ()}
+function ngOddQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngOdd()","ngMenu()");return}
+ const set=NG.sets[NG.q],disp=sh([0,1,2,3]);
+ $.innerHTML=`<div class="top">${back("ngMenu()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
+ <div class="card"><div class="word">${LANG=="en"?"Which one is different?":"مين المختلف؟"} 🔍</div></div>
+ <div class="opts c2">${disp.map(i=>`<button class="opt" style="min-height:120px;font-size:clamp(48px,14vw,72px)" data-ok="${i==set.odd?1:0}" onclick="ngPickOdd(this)">${set.items[i]}</button>`).join("")}</div><div class="fb" id="fb"></div>`}
+function ngPickOdd(b){if(b.dataset.done)return;const set=NG.sets[NG.q];
+ if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(LANG=="en"?set.why[1]:set.why[0]);setTimeout(()=>{NG.q++;ngOddQ()},2200)}
+ else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+// ----- رسم وتلوين -----
+const DRAW_COLORS=["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa","#ec407a","#795548","#37474f"];
+function ngDraw(){NG={color:"#e53935"};
+ $.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>✏️ رسم وتلوين</h1>
+ <div class="sub">${LANG=="en"?"Pick a color and draw!":"اختار لون وارسم براحتك!"}</div>
+ <div class="tiles">${DRAW_COLORS.map(c=>`<button class="swatch ${c==NG.color?"on":""}" style="background:${c}" data-c="${c}" onclick="ngSetColor(this)"></button>`).join("")}</div>
+ <div class="drawbox"><canvas id="dcv" width="700" height="400"></canvas></div>
+ <button class="btn" style="--c:#ef6c00" onclick="ngClearDraw()">🧽 ${LANG=="en"?"Clear the drawing":"امسح الرسمة"}</button>
+ <div class="card"><div class="word">🌸 ${LANG=="en"?"Color the flower":"لوّن الوردة"}</div><div class="cp">${flowerParts()}</div></div>
+ <div class="card"><div class="word">🦋 ${LANG=="en"?"Color the butterfly":"لوّن الفراشة"}</div><div class="cp">${flyParts()}</div></div>`;
+ ngDrawInit()}
+function flowerParts(){const p=[];for(let i=0;i<6;i++){const a=i*Math.PI/3,x=Math.round(170+58*Math.cos(a)-37),y=Math.round(120+58*Math.sin(a)-37);p.push(`<div class="cp-part" onclick="ngFill(this)" style="width:74px;height:74px;border-radius:50%;left:${x}px;top:${y}px"></div>`)}p.push(`<div class="cp-part" onclick="ngFill(this)" style="width:80px;height:80px;border-radius:50%;left:130px;top:80px;background:#fdd835"></div>`);p.push(`<div class="cp-part" onclick="ngFill(this)" style="width:16px;height:64px;left:162px;top:160px;background:#43a047;border-radius:8px"></div>`);return p.join("")}
+function flyParts(){return `<div class="cp-part" onclick="ngFill(this)" style="width:110px;height:90px;border-radius:50% 50% 20% 20%;left:36px;top:24px"></div><div class="cp-part" onclick="ngFill(this)" style="width:110px;height:90px;border-radius:50% 50% 20% 20%;left:194px;top:24px"></div><div class="cp-part" onclick="ngFill(this)" style="width:96px;height:66px;border-radius:40% 40% 50% 50%;left:44px;top:118px"></div><div class="cp-part" onclick="ngFill(this)" style="width:96px;height:66px;border-radius:40% 40% 50% 50%;left:200px;top:118px"></div><div class="cp-part" onclick="ngFill(this)" style="width:22px;height:150px;border-radius:11px;left:159px;top:30px;background:#37474f"></div>`}
+function ngDrawInit(){const cv=document.getElementById("dcv");if(!cv)return;const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);let drawing=false;
+ const pos=e=>{const r=cv.getBoundingClientRect();const t=e.touches&&e.touches[0]?e.touches[0]:e;return {x:(t.clientX-r.left)*(cv.width/r.width),y:(t.clientY-r.top)*(cv.height/r.height)}};
+ const start=e=>{e.preventDefault();drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.strokeStyle=NG.color;ctx.lineWidth=12;ctx.lineCap="round";ctx.lineJoin="round"};
+ const move=e=>{if(!drawing)return;e.preventDefault();const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()};
+ const end=()=>{drawing=false};
+ cv.addEventListener("pointerdown",start);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);cv.addEventListener("pointerleave",end)}
+function ngSetColor(b){NG.color=b.dataset.c;document.querySelectorAll(".swatch").forEach(s=>s.classList.toggle("on",s===b))}
+function ngFill(el){el.style.background=NG.color}
+function ngClearDraw(){const cv=document.getElementById("dcv");if(!cv)return;const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height)}
+
 // ===== ركن الأهل =====
 function parents(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;if(prompt(`ركن الأهل — اكتب الناتج: ${a} + ${b} = ؟`)!=String(a+b))return;
  const m=Object.entries(S.miss).sort((x,y)=>y[1]-x[1]).slice(0,5);
@@ -337,7 +506,7 @@ function parents(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;if(prompt(`
  <p class="sub">التطبيق بدون إعلانات، والبيانات محفوظة على هذا الجهاز فقط.</p>
  <button class="btn sm" style="--c:#c62828" onclick="if(confirm('مسح كل التقدّم؟')){localStorage.removeItem(KEY);location.reload()}">🗑 مسح التقدّم</button>`}
 // ===== زرار الرجوع بتاع الموبايل: يرجّع للصفحة اللي قبلها بدل ما يخرج من التطبيق =====
-const NAV_FNS=/^(main|home|setLang|religion|relList|relDuas|relSurahs|relSurah|relNames|relQuiz|diff|groups|lvl1|tune|start)\(/;
+const NAV_FNS=/^(main|home|setLang|religion|relList|relDuas|relSurahs|relSurah|relNames|relQuiz|diff|groups|lvl1|tune|start|ngMenu|ngColors|ngColorsPlay|ngNums|ngNumsPlay|ngMemory|ngShapes|ngShapesPlay|ngAnimals|ngAnimalsPlay|ngOdd|ngDraw)\(/;
 let NAV_STACK=["main()"];
 document.addEventListener("click",e=>{
   const t=e.target&&e.target.closest?e.target.closest("[onclick]"):null;
