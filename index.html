@@ -453,15 +453,15 @@ const anName=a=>LANG=="en"?a[1]:a[0];
 function ngAnimals(){$.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>🐶 الحيوانات</h1><div class="sub">${LANG=="en"?"Tap an animal to hear its name":"دوس على أي حيوان واسمع اسمه"}</div>
 <div class="grid" style="grid-template-columns:repeat(2,1fr)">${ANIMALS.map((a,i)=>`<button class="opt" style="min-height:100px" onclick="ngSayAnimal(${i})"><span style="font-size:clamp(44px,13vw,64px)">${a[2]}</span><br><span style="font-size:22px">${anName(a)}</span></button>`).join("")}</div>
 <button class="btn" style="--c:#43a047" onclick="ngAnimalsPlay()">🎮 ${LANG=="en"?"Play: where is the animal?":"العب: فين الحيوان؟"}</button>`}
-function ngSayAnimal(i){const a=ANIMALS[i];speak(anName(a),LANG=="en"?"en-US":"ar-SA")}
+function ngSayAnimal(i){const a=ANIMALS[i];say(a[0],anName(a),LANG=="en"?"en-US":"ar-SA")}
 function ngAnimalsPlay(){NG={q:0,s:0};ngAnimalsQ()}
 function ngAnimalsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngAnimalsPlay()","ngMenu()");return}
  const ans=rnd(ANIMALS),opts=sh([ans,...sh(ANIMALS.filter(a=>a!==ans)).slice(0,2)]),nm=anName(ans);
  $.innerHTML=`<div class="top">${back("ngAnimals()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
  <div class="card"><div class="word">${LANG=="en"?"Where is the":"فين"} ${nm}؟ ${ans[2]}</div>
- <button class="btn sm" style="--c:#ef6c00" onclick="speak('${nm}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the name":"اسمع اسم الحيوان"}</button></div>
+ <button class="btn sm" style="--c:#ef6c00" onclick="say('${nm}','${nm}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the name":"اسمع اسم الحيوان"}</button></div>
  <div class="opts c3">${opts.map(a=>`<button class="opt" style="min-height:110px;font-size:clamp(44px,13vw,64px)" data-ok="${a===ans?1:0}" onclick="ngPickAnimal(this)">${a[2]}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
- speak(nm,LANG=="en"?"en-US":"ar-SA")}
+ say(nm,nm,LANG=="en"?"en-US":"ar-SA")}
 function ngPickAnimal(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngAnimalsQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
 // ----- مين المختلف؟ -----
 const ODD_SETS=[
