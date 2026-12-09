@@ -130,8 +130,17 @@ body.dark canvas{border-color:#78909c}
 .swatch.on{outline:4px solid #ff7043;outline-offset:2px}
 .drawbox{background:#fff;border-radius:20px;padding:10px;width:100%}
 .drawbox canvas{width:100%;height:300px;border:3px solid #90a4ae;border-radius:14px;touch-action:none;background:#fff;display:block}
-.cp{position:relative;width:100%;max-width:340px;height:240px;margin:8px auto}
+.cp{position:relative;width:100%;max-width:340px;aspect-ratio:340/240;margin:8px auto}
 .cp-part{position:absolute;border:3px solid #90a4ae;cursor:pointer;background:#fff}
+/* ===== منع أي تجاوز أفقي: صف النجوم يلتف بدل ما يخرج برا الشاشة ===== */
+html,body{overflow-x:hidden}
+.word{overflow-wrap:anywhere}
+.emrow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:clamp(36px,11vw,56px);line-height:1.2}
+.top .prog{min-width:0}
+.top .stars{flex-shrink:0;white-space:nowrap}
+.top .btn.sm{flex-shrink:0}
+.grid>*{min-width:0}
+.opts>*{min-width:0}
 
 </style></head>
 <body>
@@ -267,7 +276,7 @@ ${Object.entries(LT).map(([l,c])=>`<div class="card" style="padding:8px;border-w
 // ===== محرّك التمارين =====
 let G;function start(kind,l,g){const v=LV[l],pool=l=="h"?L.slice():L.slice(g*v.n,g*v.n+v.n);G={kind,l,g,lv:v,pool,q:0,s:0,run:0,ord:v.rand?sh(pool):pool,n:pool.length};next()}
 function next(){ if(G.q>=G.n){const r=G.s/G.n,st=r>.8?3:r>.5?2:1,k=`${LANG}-${G.kind}-${G.l}-${G.g}`;S.played++;S.best[k]=Math.max(S.best[k]||0,st);if(G.l=="h")S.hardDone=true;save();
- $.innerHTML=`<h1>🏆 أنت بطل!</h1><div class="card"><div class="word" style="font-size:70px">${"⭐".repeat(st)}</div><p class="word">${G.s} من ${G.n}</p><div class="fb">🦉 ${r>.8?"مذهل! أنت نجم الحروف 🌟":r>.5?"شاطر جداً! كمّل وهتبقى الأول 💪":"بداية حلوة! العب تاني وهتتحسن 🌈"}</div></div>
+ $.innerHTML=`<h1>🏆 أنت بطل!</h1><div class="card"><div class="word" style="font-size:clamp(44px,12vw,70px);word-break:break-all">${"⭐".repeat(st)}</div><p class="word">${G.s} من ${G.n}</p><div class="fb">🦉 ${r>.8?"مذهل! أنت نجم الحروف 🌟":r>.5?"شاطر جداً! كمّل وهتبقى الأول 💪":"بداية حلوة! العب تاني وهتتحسن 🌈"}</div></div>
 <button class="btn" style="--c:#43a047" onclick="start('${G.kind}','${G.l}',${G.g})">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="home()">🏠 الرئيسية</button>`;boom();checkBadges();return}
 G.cur=G.ord[G.q];G.first=true;G.done=false;render()}
 const head=()=>`<div class="top">${back()}<div class="prog"><i style="width:${G.q/G.n*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>`;
@@ -360,7 +369,7 @@ const relNames=()=>{$.innerHTML=`<div class="top">${back("religion()")}</div><h1
  ${NAMES.map((x,i)=>`<div class="card" style="animation-delay:${i*0.05}s"><span class="rel-ic">🌟</span><div class="rel-title">${x[0]}</div><div class="rel-note">${x[1]}</div><button class="btn sm" style="--c:#c62828;margin-top:10px" onclick="relSay('name'+${i},'${x[0]}. ${x[1]}')">🔊 اسمع</button></div>`).join("")}`};
 let RQ;const relQuiz=()=>{RQ={q:0,s:0};relQ()};
 const relQ=()=>{ if(RQ.q>=REL_QUIZ.length){const ok=RQ.s>=4;if(ok&&!S.deenDone){S.deenDone=true;save();checkBadges()}
-  $.innerHTML=`<h1>🏆 أحسنت يا بطل!</h1><div class="card"><div class="word" style="font-size:70px">${"⭐".repeat(RQ.s)}</div><p class="word">${RQ.s} من ${REL_QUIZ.length}</p><div class="fb">🦉 ${ok?"مذهل! أنت بطل التعاليم 🕌🌟":"بداية حلوة! العب تاني وهتبقى الأول 🌈"}</div></div><button class="btn" style="--c:#00695c" onclick="relQuiz()">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="religion()">🕌 التعاليم الدينية</button>`;if(ok)boom();return}
+  $.innerHTML=`<h1>🏆 أحسنت يا بطل!</h1><div class="card"><div class="word" style="font-size:clamp(44px,12vw,70px);word-break:break-all">${"⭐".repeat(RQ.s)}</div><p class="word">${RQ.s} من ${REL_QUIZ.length}</p><div class="fb">🦉 ${ok?"مذهل! أنت بطل التعاليم 🕌🌟":"بداية حلوة! العب تاني وهتبقى الأول 🌈"}</div></div><button class="btn" style="--c:#00695c" onclick="relQuiz()">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="religion()">🕌 التعاليم الدينية</button>`;if(ok)boom();return}
  const [q,opts,ans]=REL_QUIZ[RQ.q];
  $.innerHTML=`<div class="top">${back("religion()")}<div class="prog"><i style="width:${RQ.q/REL_QUIZ.length*100}%"></i></div><span class="stars">⭐ ${RQ.s}</span></div>
  <div class="card"><span class="rel-ic">🤔</span><div class="rel-title">${q}</div></div>
@@ -407,7 +416,7 @@ function ngNumsPlay(){NG={q:0,s:0};ngNumsQ()}
 function ngNumsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngNumsPlay()","ngMenu()");return}
  const n=1+Math.random()*8|0,em=rnd(["⭐","🍎","⚽","🐱","🌻"]),opts=sh([n,...sh([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==n)).slice(0,2)]);
  $.innerHTML=`<div class="top">${back("ngNums()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
- <div class="card"><div style="font-size:clamp(44px,13vw,64px);line-height:1.3">${em.repeat(n)}</div><div class="word">${LANG=="en"?"How many?":"كم واحدة؟"} 🤔</div>
+ <div class="card"><div class="emrow">${[...em.repeat(n)].map(e=>`<span>${e}</span>`).join("")}</div><div class="word">${LANG=="en"?"How many?":"كم واحدة؟"} 🤔</div>
  <button class="btn sm" style="--c:#ef6c00" onclick="speak('${LANG=="en"?"How many?":"كم واحدة؟"}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the question":"اسمع السؤال"}</button></div>
  <div class="opts c3">${opts.map(x=>`<button class="opt" data-ok="${x==n?1:0}" onclick="ngPickNum(this)">${x}</button>`).join("")}</div><div class="fb" id="fb"></div>`}
 function ngPickNum(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngNumsQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
@@ -415,7 +424,7 @@ function ngPickNum(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList
 const MEM_EM=["🐶","🐱","🦁","🐰","🍎","🍇","⚽","🌻"];
 function ngMemory(){NG={deck:sh([...MEM_EM,...MEM_EM]),open:[],done:[],moves:0,lock:false};
  $.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>🧠 لعبة الذاكرة</h1><div class="sub">${LANG=="en"?"Flip two matching cards!":"افتح بطاقتين متشابهتين! 👀"}</div>
- <div class="grid" style="grid-template-columns:repeat(4,1fr)">${NG.deck.map((e,i)=>`<button class="opt" id="mc${i}" onclick="ngFlip(${i})" style="min-height:84px;font-size:44px;padding:4px">❓</button>`).join("")}</div>
+ <div class="grid" style="grid-template-columns:repeat(4,1fr)">${NG.deck.map((e,i)=>`<button class="opt" id="mc${i}" onclick="ngFlip(${i})" style="min-height:84px;font-size:clamp(30px,10vw,44px);padding:4px">❓</button>`).join("")}</div>
  <div class="fb" id="fb">${LANG=="en"?"Tries: 0":"المحاولات: 0"}</div>`}
 function ngFlip(i){const g=NG;if(g.lock||g.done.includes(i)||g.open.includes(i))return;const b=document.getElementById("mc"+i);if(!b)return;b.textContent=g.deck[i];g.open.push(i);
  if(g.open.length<2)return;g.moves++;const fbEl=document.getElementById("fb");if(fbEl)fbEl.textContent=(LANG=="en"?"Tries: ":"المحاولات: ")+g.moves;const a=g.open[0],c=g.open[1];
@@ -486,8 +495,9 @@ function ngDraw(){NG={color:"#e53935"};
  <div class="card"><div class="word">🌸 ${LANG=="en"?"Color the flower":"لوّن الوردة"}</div><div class="cp">${flowerParts()}</div></div>
  <div class="card"><div class="word">🦋 ${LANG=="en"?"Color the butterfly":"لوّن الفراشة"}</div><div class="cp">${flyParts()}</div></div>`;
  ngDrawInit()}
-function flowerParts(){const p=[];for(let i=0;i<6;i++){const a=i*Math.PI/3,x=Math.round(170+58*Math.cos(a)-37),y=Math.round(120+58*Math.sin(a)-37);p.push(`<div class="cp-part" onclick="ngFill(this)" style="width:74px;height:74px;border-radius:50%;left:${x}px;top:${y}px"></div>`)}p.push(`<div class="cp-part" onclick="ngFill(this)" style="width:80px;height:80px;border-radius:50%;left:130px;top:80px;background:#fdd835"></div>`);p.push(`<div class="cp-part" onclick="ngFill(this)" style="width:16px;height:64px;left:162px;top:160px;background:#43a047;border-radius:8px"></div>`);return p.join("")}
-function flyParts(){return `<div class="cp-part" onclick="ngFill(this)" style="width:110px;height:90px;border-radius:50% 50% 20% 20%;left:36px;top:24px"></div><div class="cp-part" onclick="ngFill(this)" style="width:110px;height:90px;border-radius:50% 50% 20% 20%;left:194px;top:24px"></div><div class="cp-part" onclick="ngFill(this)" style="width:96px;height:66px;border-radius:40% 40% 50% 50%;left:44px;top:118px"></div><div class="cp-part" onclick="ngFill(this)" style="width:96px;height:66px;border-radius:40% 40% 50% 50%;left:200px;top:118px"></div><div class="cp-part" onclick="ngFill(this)" style="width:22px;height:150px;border-radius:11px;left:159px;top:30px;background:#37474f"></div>`}
+const pc=(v,t)=>(v/t*100).toFixed(2)+"%";
+function flowerParts(){const p=[];for(let i=0;i<6;i++){const a=i*Math.PI/3,x=Math.round(170+58*Math.cos(a)-37),y=Math.round(120+58*Math.sin(a)-37);p.push(`<div class="cp-part" onclick="ngFill(this)" style="width:${pc(74,340)};height:${pc(74,240)};border-radius:50%;left:${pc(x,340)};top:${pc(y,240)}"></div>`)}p.push(`<div class="cp-part" onclick="ngFill(this)" style="width:${pc(80,340)};height:${pc(80,240)};border-radius:50%;left:${pc(130,340)};top:${pc(80,240)};background:#fdd835"></div>`);p.push(`<div class="cp-part" onclick="ngFill(this)" style="width:${pc(16,340)};height:${pc(64,240)};left:${pc(162,340)};top:${pc(160,240)};background:#43a047;border-radius:8px"></div>`);return p.join("")}
+function flyParts(){return `<div class="cp-part" onclick="ngFill(this)" style="width:${pc(110,340)};height:${pc(90,240)};border-radius:50% 50% 20% 20%;left:${pc(36,340)};top:${pc(24,240)}"></div><div class="cp-part" onclick="ngFill(this)" style="width:${pc(110,340)};height:${pc(90,240)};border-radius:50% 50% 20% 20%;left:${pc(194,340)};top:${pc(24,240)}"></div><div class="cp-part" onclick="ngFill(this)" style="width:${pc(96,340)};height:${pc(66,240)};border-radius:40% 40% 50% 50%;left:${pc(44,340)};top:${pc(118,240)}"></div><div class="cp-part" onclick="ngFill(this)" style="width:${pc(96,340)};height:${pc(66,240)};border-radius:40% 40% 50% 50%;left:${pc(200,340)};top:${pc(118,240)}"></div><div class="cp-part" onclick="ngFill(this)" style="width:${pc(22,340)};height:${pc(150,240)};border-radius:11px;left:${pc(159,340)};top:${pc(30,240)};background:#37474f"></div>`}
 function ngDrawInit(){const cv=document.getElementById("dcv");if(!cv)return;const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);let drawing=false;
  const pos=e=>{const r=cv.getBoundingClientRect();const t=e.touches&&e.touches[0]?e.touches[0]:e;return {x:(t.clientX-r.left)*(cv.width/r.width),y:(t.clientY-r.top)*(cv.height/r.height)}};
  const start=e=>{e.preventDefault();drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.strokeStyle=NG.color;ctx.lineWidth=12;ctx.lineCap="round";ctx.lineJoin="round"};
