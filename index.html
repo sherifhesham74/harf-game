@@ -58,6 +58,10 @@ background:var(--c,#1e88e5);box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transf
 .badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.bd{background:#fff;border-radius:16px;padding:6px 10px;font-weight:800;font-size:16px;box-shadow:0 3px 0 #0002}.bd.off{filter:grayscale(1);opacity:.45}
 .mas{display:flex;align-items:center;gap:10px;width:100%}.mas b{font-size:64px;animation:fl 3s ease-in-out infinite}.bub{background:#fff;border-radius:22px;padding:10px 14px;font-weight:800;font-size:clamp(18px,5vw,24px);flex:1;box-shadow:0 4px 0 #0002;position:relative}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#ffd54f;color:#4e342e;border-radius:24px;padding:12px 20px;font-weight:800;font-size:22px;z-index:20;box-shadow:0 6px 0 #0003;animation:pop .5s}
+/* ===== تنبيه متصفحات التطبيقات الداخلية (ماسنجر/فيسبوك/واتساب): الصوت مقفول فيها ===== */
+.iab{background:#fff3e0;border:4px solid #ff9800;border-radius:22px;padding:12px 14px;width:100%;text-align:center;box-shadow:0 5px 0 #0002}
+.iab .t{font-weight:800;font-size:clamp(18px,5vw,23px);color:#e65100;line-height:1.7}
+.iab .btn{margin-top:10px;--c:#2e7d32;min-height:56px;font-size:clamp(20px,5.5vw,26px)}
 table{width:100%;background:#fff;border-radius:18px;border-collapse:collapse;font-size:20px}td,th{padding:8px;text-align:center;border-bottom:1px solid #eee}
 #app.en .word,#app.en .opt{text-transform:capitalize}#app.en .tiles{direction:ltr}footer{text-align:center;font-weight:800;font-size:15px;color:#01579b;padding:14px 10px max(18px,env(safe-area-inset-bottom));line-height:1.8}footer b{color:#c62828}
 .cand{font:inherit;font-weight:800;font-size:20px;border:3px solid #90a4ae;background:#fff;color:var(--ink);border-radius:14px;padding:8px 12px;margin:4px;direction:ltr;cursor:pointer}.cand.on{background:#a5d6a7;border-color:#2e7d32}
@@ -192,8 +196,15 @@ try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 const egVoice=()=>{try{loadV()}catch(e){};return VOICES.find(v=>v.lang&&v.lang.replace("_","-").toLowerCase()=="ar-eg")||VOICES.find(v=>/egypt|مصر|egyptian/i.test(v.name||""))||null};
 const shareGame=()=>{const u=location.href.split("#")[0],t="🌈 مغامرة الحروف — لعبة مجانية تعلّم طفلك الحروف العربية والإنجليزية والتعاليم الدينية بصوت طفل 👶";if(navigator.share){navigator.share({title:"مغامرة الحروف",text:t,url:u}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(t+" "+u).then(()=>toast("✅ تم نسخ رابط اللعبة — ابعته لأصحابك!")).catch(()=>toast("رابط اللعبة: "+u))}else{toast("رابط اللعبة: "+u)}};
 // الآيفون بيمنع النطق لحد أول لمسة، فنفتحه بنطق صامت عند أول ضغطة
-let unlocked=false;const unlock=()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}};
+// وبنفس اللمسة بنصحّي الصوت المسجَّل: متصفحات التطبيقات الداخلية (ماسنجر/فيسبوك) بتبدأ والصوت فيها نايم
+let unlocked=false;const unlock=()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state=="suspended")ac.resume()}catch(e){}try{const a=new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=");a.volume=0;const p=a.play();if(p)p.catch(()=>{})}catch(e){}};
 ["pointerdown","touchstart","click"].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
+// ===== متصفحات التطبيقات الداخلية (ماسنجر/فيسبوك/إنستجرام/واتساب/تيك توك): الصوت فيها مقفول من التطبيق نفسه =====
+const INAPP=/FBAN|FBAV|Messenger|Instagram|WhatsApp|TikTok|MicroMessenger|Line\/|Viber|Snapchat|Pinterest/i.test(navigator.userAgent||"");
+const IS_IOS=/iphone|ipad|ipod/i.test(navigator.userAgent||"");
+function openInChrome(){if(IS_IOS){toast("دوس على ⋮ فوق واختار «فتح في المتصفح» عشان تسمع الصوت 🔊");return}
+try{const u=new URL(location.href);location.href="intent://"+u.host+u.pathname+u.search+u.hash+"#Intent;scheme=https;package=com.android.chrome;end"}catch(e){toast("افتح اللعبة من متصفح كروم عشان تسمع الصوت 🔊")}}
+const iabBanner=()=>INAPP?`<div class="iab"><div class="t">🔊 الصوت مش شغال؟<br>متصفح الماسنجر بيقفل الصوت — افتح اللعبة في كروم عشان تسمع صوت الطفل 👶</div><button class="btn" onclick="openInChrome()">🌐 افتح في كروم</button></div>`:"";
 function speak(text,lg){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
  if((lg||"").slice(0,2)=="ar"){text=fusha(text);u.text=text;
   if(USE_EG){const ev=egVoice();if(ev){u.lang="ar-EG";u.voice=ev;u.rate=.85;ss.speak(u);return}}
@@ -241,6 +252,7 @@ const greet=()=>{const h=new Date().getHours(),g=h<12?"صباح الخير":h<18
 // الصفحة الرئيسية: اختيار اللغة
 const main=()=>{checkBadges();document.body.classList.remove("calm");document.documentElement.dir="rtl";$.className="";$.innerHTML=`<h1>🌈 مغامرة الحروف</h1>
 <div class="mas"><b>🦉</b><div class="bub">${greet()}</div></div>
+${iabBanner()}
 <button class="btn" style="--c:#2e7d32;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="setLang('ar')">📗 تعلّم العربية</button>
 <button class="btn" style="--c:#c62828;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="setLang('en')">📕 تعلّم الإنجليزية</button>
 <button class="btn" style="--c:#00695c;min-height:96px;font-size:clamp(26px,7vw,36px)" onclick="religion()">🕌 تعاليم دينية</button>
