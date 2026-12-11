@@ -381,6 +381,8 @@ const religion=()=>{checkBadges();document.body.classList.add("calm");document.d
 <button class="btn" style="--c:#1e88e5" onclick="relSurahs()">📖 سور قصيرة</button>
 <button class="btn" style="--c:#ef6c00" onclick="relList('akhlaq')">🌸 أخلاق جميلة</button>
 <button class="btn" style="--c:#c62828" onclick="relNames()">✨ أسماء الله الحسنى</button>
+<button class="btn" style="--c:#00acc1" onclick="relWudu()">🚰 خطوات الوضوء</button>
+<button class="btn" style="--c:#00897b" onclick="relPrayer()">🕌 الصلوات الخمس وخطوات الصلاة</button>
 <button class="btn" style="--c:#f9a825" onclick="relQuiz()">🎯 اختبر نفسك</button>`};
 const relList=k=>{const data=k=="islam"?PILLARS:k=="iman"?IMAN:AKHLAQ;
  const title=k=="islam"?"🕌 أركان الإسلام":k=="iman"?"💚 أركان الإيمان":"🌸 أخلاق جميلة";
@@ -401,6 +403,63 @@ const relQ=()=>{ if(RQ.q>=REL_QUIZ.length){const ok=RQ.s>=4;if(ok&&!S.deenDone){
  <div class="card"><span class="rel-ic">🤔</span><div class="rel-title">${q}</div></div>
  <div class="opts">${opts.map((o,i)=>`<button class="opt" onclick="relAns(this,${i==ans})">${o}</button>`).join("")}</div><div class="fb" id="fb"></div>`};
 const relAns=(b,ok)=>{ if(b.dataset.done)return; if(ok){b.classList.add("ok");b.dataset.done="1";b.closest(".opts").querySelectorAll(".opt").forEach(o=>o.dataset.done="1");RQ.s++;good();boom();fb(rnd(PRAISE));setTimeout(()=>{RQ.q++;relQ()},1600)}else{b.classList.add("bad");b.dataset.done="1";badS();fb(rnd(TRY))} };
+
+// ===== الوضوء والصلاة للأطفال: هادي من غير أنيميشن، زي باقي قسم التعاليم =====
+const WUDU=[
+["💭","النية","أنوي في قلبي إني أتوضأ عشان أصلي"],
+["🙌","غسل اليدين إلى الرسغين","أغسل إيديّ لحد الرسغ 3 مرات"],
+["👄","المضمضة","أحط مية في بُقي وأتمضمض 3 مرات"],
+["👃","الاستنشاق","أدخل مية في مناخيري وأنظفها 3 مرات"],
+["😊","غسل الوجه","أغسل وشي كله 3 مرات"],
+["💪","غسل اليدين إلى المرفقين","أغسل إيديّ لحد الكوع 3 مرات"],
+["🤲","مسح الرأس","أمسح راسي بإيدي المبلولة مرة واحدة"],
+["👂","مسح الأذنين","أمسح وداني من بره ومن جوه"],
+["🦶","غسل القدمين إلى الكعبين","أغسل رجليّ لحد الكعب 3 مرات"]];
+function relWudu(i){i=i||0;const s=WUDU[i],last=i==WUDU.length-1;
+ $.innerHTML=`<div class="top">${back("religion()")}</div><h1>🚰 خطوات الوضوء</h1>
+ <div class="sub">الخطوة ${i+1} من ${WUDU.length}</div>
+ <div class="card"><span class="rel-ic">${s[0]}</span><div class="rel-title">${i+1} - ${s[1]}</div><div class="rel-note">${s[2]}</div>
+ <button class="btn sm" style="--c:#00acc1;margin-top:10px" onclick="speak('${s[1]}. ${s[2]}','ar-SA')">🔊 اسمع</button></div>
+ <div class="row"><button class="btn" ${i==0?'disabled style="opacity:.45"':`onclick="relWudu(${i-1})"`}>▶ السابق</button>
+ <button class="btn" ${last?'onclick="relWuduQ()" style="--c:#f9a825"':'onclick="relWudu('+(i+1)+')"'}>${last?"🎯 اختبر نفسك":"التالي ◀"}</button></div>`}
+let WQ;
+function relWuduQ(){WQ={order:sh(WUDU.map((_,i)=>i)),next:0,done:[],bad:[]};relWuduQQ()}
+function relWuduQQ(){ if(WQ.next>=WUDU.length){S.stars+=3;save();
+  $.innerHTML=`<h1>🏆 أحسنت يا بطل!</h1><div class="card"><div class="word" style="font-size:clamp(44px,12vw,70px)">⭐⭐⭐</div><p class="word">رتبت خطوات الوضوء صح!</p><div class="fb">🦉 مذهل! أنت بطل الوضوء 🚰🌟</div></div><button class="btn" style="--c:#00acc1" onclick="relWuduQ()">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="religion()">🕌 التعاليم الدينية</button>`;boom();checkBadges();return}
+ $.innerHTML=`<div class="top">${back("religion()")}<div class="prog"><i style="width:${WQ.next/WUDU.length*100}%"></i></div><span class="stars">⭐ ${WQ.next} من ${WUDU.length}</span></div>
+ <div class="card"><span class="rel-ic">🤔</span><div class="rel-title">رتّب خطوات الوضوء</div><div class="rel-note">دوس على الخطوة رقم ${WQ.next+1} بالترتيب الصح</div></div>
+ <div class="opts">${WQ.order.map(i=>{const dn=WQ.done.includes(i),bd=WQ.bad.includes(i);return `<button class="opt ${dn?"ok":bd?"bad":""}" style="font-size:clamp(22px,6vw,30px);min-height:84px" data-i="${i}" ${(dn||bd)?'disabled data-done="1"':""} onclick="relWuduPick(this,${i})">${WUDU[i][0]} ${WUDU[i][1]}</button>`}).join("")}</div><div class="fb" id="fb"></div>`}
+function relWuduPick(b,i){ if(b.dataset.done||WQ.next>=WUDU.length)return;
+ if(i==WQ.next){b.classList.add("ok");b.dataset.done="1";WQ.done.push(i);WQ.next++;WQ.bad=[];good();fb(rnd(PRAISE));setTimeout(relWuduQQ,1200)}
+ else{b.classList.add("bad");b.dataset.done="1";WQ.bad.push(i);badS();fb(rnd(TRY))}}
+// ----- الصلوات الخمس وخطوات الصلاة -----
+const PRAYERS=[
+["🌅","الفجر",2,"ركعتان"],
+["☀️","الظهر",4,"أربع ركعات"],
+["🌇","العصر",4,"أربع ركعات"],
+["🌆","المغرب",3,"ثلاث ركعات"],
+["🌙","العشاء",4,"أربع ركعات"]];
+function relPrayer(){$.innerHTML=`<div class="top">${back("religion()")}</div><h1>🕌 الصلوات الخمس</h1><div class="sub">نصلي 5 صلوات كل يوم</div>
+ ${PRAYERS.map(p=>`<div class="card"><span class="rel-ic">${p[0]}</span><div class="rel-title">صلاة ${p[1]}</div><div class="rel-note">${p[3]} (${p[2]})</div><button class="btn sm" style="--c:#00897b;margin-top:10px" onclick="speak('صلاة ${p[1]} ${p[3]}','ar-SA')">🔊 اسمع</button></div>`).join("")}
+ <button class="btn" style="--c:#00695c" onclick="relPrayerSteps()">🕌 خطوات الصلاة</button>`}
+const PRAY_STEPS=[
+["💭","النية","أنوي في قلبي إني أصلي"],
+["🙌","تكبيرة الإحرام","أرفع إيديّ وأقول: الله أكبر"],
+["📖","قراءة الفاتحة","أقرأ سورة الفاتحة"],
+["🙇","الركوع","أنحني وأقول: سبحان ربي العظيم"],
+["🧍","الرفع من الركوع","أقف تاني وأقول: سمع الله لمن حمده"],
+["🤲","السجود","أسجد وأقول: سبحان ربي الأعلى"],
+["🧎","الجلوس بين السجدتين","أقعد وأقول: رب اغفر لي"],
+["🤲","السجود الثاني","أسجد تاني وأقول: سبحان ربي الأعلى"],
+["✋","التشهد","أقعد وأقرأ التشهد"],
+["👋","التسليم","أسلّم يمين وشمال وأقول: السلام عليكم ورحمة الله"]];
+function relPrayerSteps(i){i=i||0;const s=PRAY_STEPS[i],last=i==PRAY_STEPS.length-1;
+ $.innerHTML=`<div class="top">${back("relPrayer()")}</div><h1>🕌 خطوات الصلاة</h1>
+ <div class="sub">الخطوة ${i+1} من ${PRAY_STEPS.length}</div>
+ <div class="card"><span class="rel-ic">${s[0]}</span><div class="rel-title">${i+1} - ${s[1]}</div><div class="rel-note">${s[2]}</div>
+ <button class="btn sm" style="--c:#00695c;margin-top:10px" onclick="speak('${s[1]}. ${s[2]}','ar-SA')">🔊 اسمع</button></div>
+ <div class="row"><button class="btn" ${i==0?'disabled style="opacity:.45"':`onclick="relPrayerSteps(${i-1})"`}>▶ السابق</button>
+ <button class="btn" ${last?'onclick="relPrayer()" style="--c:#00695c"':'onclick="relPrayerSteps('+(i+1)+')"'}>${last?"🏁 خلصت! رجوع للصلوات":"التالي ◀"}</button></div>`}
 
 
 // ===== ألعاب جديدة: ألوان وأرقام وذاكرة وأشكال وحيوانات ومين المختلف ورسم =====
@@ -624,7 +683,7 @@ function copyNum(){const n="01068293444";const done=()=>toast("✅ تم نسخ �
 function copyFb(n){try{const t=document.createElement("textarea");t.value=n;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("✅ تم نسخ الرقم")}catch(e){toast("الرقم: "+n)}}
 
 // ===== زرار الرجوع بتاع الموبايل: يرجّع للصفحة اللي قبلها بدل ما يخرج من التطبيق =====
-const NAV_FNS=/^(main|home|setLang|religion|relList|relDuas|relSurahs|relSurah|relNames|relQuiz|diff|groups|lvl1|tune|start|ngMenu|ngColors|ngColorsPlay|ngNums|ngNumsPlay|ngMemory|ngShapes|ngShapesPlay|ngAnimals|ngAnimalsPlay|ngOdd|ngDraw|ngMath|ngAdd|ngAddPlay|ngSub|ngSubPlay|ngCmp|ngCmpPlay|settings|support)\(/;
+const NAV_FNS=/^(main|home|setLang|religion|relList|relDuas|relSurahs|relSurah|relNames|relQuiz|relWudu|relWuduQ|relPrayer|relPrayerSteps|diff|groups|lvl1|tune|start|ngMenu|ngColors|ngColorsPlay|ngNums|ngNumsPlay|ngMemory|ngShapes|ngShapesPlay|ngAnimals|ngAnimalsPlay|ngOdd|ngDraw|ngMath|ngAdd|ngAddPlay|ngSub|ngSubPlay|ngCmp|ngCmpPlay|settings|support)\(/;
 let NAV_STACK=["main()"];
 document.addEventListener("click",e=>{
   const t=e.target&&e.target.closest?e.target.closest("[onclick]"):null;
