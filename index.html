@@ -256,7 +256,7 @@ const home=()=>{checkBadges();document.body.classList.remove("calm");const en=LA
 ${Object.entries(GAMES).map(([k,g])=>`<button class="btn" style="--c:${g.c}" onclick="diff('${k}')">${g.ic} ${g.t}</button>`).join("")}
 <button class="btn" style="--c:#ff7043" onclick="ngMenu()">🎮 ألعاب جديدة</button>
 ${instBtn()}`};
-const back=(f="home()")=>`<button class="btn sm" data-f="${f}" onclick="goBack(this)">⬅ رجوع</button>`;
+const back=(f="home()")=>`<button class="btn sm" data-f="${f}" onclick="goBack(this)">⬅ رجوع</button><button class="btn sm" onclick="main()">🏠 الرئيسية</button>`;
 function stars(k){const b=S.best[k]||0;return b?"⭐".repeat(b)+"☆".repeat(3-b):"☆☆☆"}
 function diff(k){$.innerHTML=`<div class="top">${back()}</div><h1>${GAMES[k].ic} ${GAMES[k].t}</h1><div class="sub">اختر مستواك يا بطل!</div>
 ${Object.entries(LV).map(([l,v])=>`<button class="btn" style="--c:${v.c}" onclick="${l=="h"?`start('${k}','h',0)`:`groups('${k}','${l}')`}">${v.ic} ${v.t}<span class="mini">${l=="h"?"كل الحروف بشكل عشوائي · "+stars(LANG+"-"+k+"-h-0"):"حروف بالترتيب · اختر مجموعة"}</span></button>`).join("")}`}
