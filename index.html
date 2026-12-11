@@ -29,6 +29,7 @@ h1,.title{font-family:'Lalezar','Cairo',sans-serif;font-weight:400;margin:6px 0 
 .btn{font:inherit;font-weight:800;font-size:clamp(22px,6vw,30px);border:0;border-radius:24px;padding:14px 20px;color:#fff;cursor:pointer;min-height:64px;width:100%;
 background:var(--c,#1e88e5);box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transform .1s}
 .btn:active{transform:translateY(6px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+body.playing .btn{opacity:.55}
 .btn.sm{width:auto;min-height:48px;font-size:20px;padding:8px 16px;--c:#7e57c2}
 .row{display:flex;gap:12px;width:100%}.row .btn{width:50%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px;width:100%}
@@ -150,7 +151,7 @@ html,body{overflow-x:hidden}
 <body>
 <span class="cloud" style="top:6%">☁️</span><span class="cloud" style="top:22%;animation-delay:-14s">☁️</span><span class="fl anim-twinkle" style="top:6%;left:6%">🌙</span><span class="fl anim-twinkle" style="top:18%;right:12%;animation-delay:-.6s">⭐</span><span class="fl" style="top:8%;right:4%">☁️</span><span class="fl" style="top:30%;left:3%;animation-delay:-2s">🎈</span><span class="fl" style="bottom:12%;right:5%;animation-delay:-4s">🦋</span><span class="fl anim-twinkle" style="bottom:20%;left:8%;animation-delay:-1s">✨</span>
 <div id="app"></div>
-<footer>© 2026 مغامرة الحروف — جميع الحقوق محفوظة<br>Designed by <b>شريف هشام</b><br><a href="privacy.html" style="color:#fff;text-decoration:underline">سياسة الخصوصية</a></footer>
+<footer>© 2026 مغامرة الحروف — جميع الحقوق محفوظة<br>Designed by <b>شريف هشام</b><br><a href="privacy" style="color:#fff;text-decoration:underline">سياسة الخصوصية</a></footer>
 <script src="voice-rel.js"></script>
 <script src="voice-game.js"></script>
 <script>
@@ -205,7 +206,13 @@ const IS_IOS=/iphone|ipad|ipod/i.test(navigator.userAgent||"");
 function openInChrome(){if(IS_IOS){toast("دوس على ⋮ فوق واختار «فتح في المتصفح» عشان تسمع الصوت 🔊");return}
 try{const u=new URL(location.href);location.href="intent://"+u.host+u.pathname+u.search+u.hash+"#Intent;scheme=https;package=com.android.chrome;end"}catch(e){toast("افتح اللعبة من متصفح كروم عشان تسمع الصوت 🔊")}}
 const iabBanner=()=>INAPP?`<div class="iab"><div class="t">🔊 الصوت مش شغال؟<br>متصفح الماسنجر بيقفل الصوت — افتح اللعبة في كروم عشان تسمع صوت الطفل 👶</div><button class="btn" onclick="openInChrome()">🌐 افتح في كروم</button></div>`:"";
-function speak(text,lg){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
+// ===== منع تداخل الصوت: تشغيل واحد بس في كل مرة — أي دوسة «اسمع» أثناء التشغيل بتتجاهل لحد ما يخلص =====
+let PLAYING=false,playWatch=null;
+const stopPlaying=()=>{PLAYING=false;document.body.classList.remove("playing");if(playWatch){clearTimeout(playWatch);playWatch=null}};
+const setPlaying=()=>{PLAYING=true;document.body.classList.add("playing");if(playWatch)clearTimeout(playWatch);playWatch=setTimeout(stopPlaying,30000)};
+function playClip(src,onFail){if(PLAYING)return false;let done=false;const fail=()=>{if(done)return;done=true;stopPlaying();if(onFail)onFail()};try{const a=new Audio(src);setPlaying();a.onended=()=>{if(done)return;done=true;stopPlaying()};a.onerror=fail;const p=a.play();if(p)p.catch(fail);return true}catch(e){fail();return false}}
+function speak(text,lg){if(PLAYING)return;try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
+ u.onend=stopPlaying;u.onerror=stopPlaying;setPlaying();
  if((lg||"").slice(0,2)=="ar"){text=fusha(text);u.text=text;
   if(USE_EG){const ev=egVoice();if(ev){u.lang="ar-EG";u.voice=ev;u.rate=.85;ss.speak(u);return}}
   const v=VOICES.find(x=>x.lang&&x.lang.replace("_","-")=="ar-SA")||VOICES.find(x=>x.lang&&x.lang.replace("_","-").indexOf("ar-SA")==0)||VOICES.find(x=>x.lang&&x.lang.slice(0,2)=="ar");
@@ -213,17 +220,17 @@ function speak(text,lg){try{const ss=speechSynthesis;ss.cancel();const u=new Spe
   u.rate=.7;u.pitch=1.1;ss.speak(u);return}
  u.text=text;u.lang=lg;u.rate=RATE[lg]||1;
  const v=VOICES.find(x=>x.lang.replace("_","-")==lg)||VOICES.find(x=>x.lang.slice(0,2)==lg.slice(0,2));if(v)u.voice=v;
- DELAY[lg]?setTimeout(()=>ss.speak(u),DELAY[lg]):ss.speak(u)}catch(e){}}
+ DELAY[lg]?setTimeout(()=>{try{ss.speak(u)}catch(e){stopPlaying()}},DELAY[lg]):ss.speak(u)}catch(e){stopPlaying()}}
 // صوت الطفل المسجَّل للتعاليم الدينية — يشتغل بدل صوت الجهاز، ويرجع لصوت الجهاز لو الملف مش موجود
-function relSay(key,fallback){try{const R=window.REL_VOICE||(typeof REL_VOICE!=="undefined"?REL_VOICE:null);if(R&&R[key]){speechSynthesis.cancel();new Audio(R[key]).play();return}}catch(e){}speak(fallback,"ar-SA")}
+function relSay(key,fallback){if(PLAYING)return;try{const R=window.REL_VOICE||(typeof REL_VOICE!=="undefined"?REL_VOICE:null);if(R&&R[key]){playClip(R[key]);return}}catch(e){}speak(fallback,"ar-SA")}
 // أصوات مسجلة بصوت طفل للحروف والكلمات — تُشغَّل بدل صوت الجهاز
 const GAME_LETTERS=["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
 const GAME_WORDS=["أرنب","بطة","تفاحة","ثعبان","جمل","حصان","خروف","دجاجة","ذئب","رمان","زرافة","سمكة","شمس","صقر","ضوء","طائرة","ظرف","عين","غراب","فيل","قلم","كتاب","ليمون","مرأة","نسر","هرم","وردة","يمامة"];
-function gameSay(file,text){try{const G=window.GAME_VOICE||(typeof GAME_VOICE!=="undefined"?GAME_VOICE:null);if(!G)return false;for(const v of [file,text]){if(!v)continue;let k=null;const li=GAME_LETTERS.indexOf(v);if(li>=0)k="L"+li;else{const wi=GAME_WORDS.indexOf(v);if(wi>=0)k="W"+wi}if(k&&G[k]){speechSynthesis.cancel();new Audio(G[k]).play();return true}}}catch(e){}return false}
+function gameSay(file,text){if(PLAYING)return false;try{const G=window.GAME_VOICE||(typeof GAME_VOICE!=="undefined"?GAME_VOICE:null);if(!G)return false;for(const v of [file,text]){if(!v)continue;let k=null;const li=GAME_LETTERS.indexOf(v);if(li>=0)k="L"+li;else{const wi=GAME_WORDS.indexOf(v);if(wi>=0)k="W"+wi}if(k&&G[k]){return playClip(G[k])}}}catch(e){}return false}
 function say(file,text,lg){lg=lg||"ar-SA";
  if(lg=="ar-SA"){if(gameSay(file,text))return;speak(text||file,lg);return}
  if(lg!="ar-SA"&&!EN_MP3){speak(text||file,lg);return}
- const a=new Audio("assets/"+file+".mp3");a.play().catch(()=>speak(text||file,lg))}
+ playClip("assets/"+file+".mp3",()=>speak(text||file,lg))}
 const ov=()=>{try{return JSON.parse(localStorage.getItem("harf-say"))||{}}catch(e){return{}}};
 const sl=d=>say(d.ls,(d.lg&&ov()[d.l])||d.lt||d.l,d.lg),sw=d=>say(d.s,d.st||d.w,d.lg);
 const pic=d=>`<div class="pic"><img src="assets/${d.f}.png" alt="" onerror="this.replaceWith(document.createTextNode('${d.e}'))"></div>`;
