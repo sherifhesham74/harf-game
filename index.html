@@ -29,7 +29,7 @@ h1,.title{font-family:'Lalezar','Cairo',sans-serif;font-weight:400;margin:6px 0 
 .btn{font:inherit;font-weight:800;font-size:clamp(22px,6vw,30px);border:0;border-radius:24px;padding:14px 20px;color:#fff;cursor:pointer;min-height:64px;width:100%;
 background:var(--c,#1e88e5);box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transform .1s}
 .btn:active{transform:translateY(6px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
-body.playing .btn{opacity:.55}
+.btn.playing{opacity:.55}
 .btn.sm{width:auto;min-height:48px;font-size:20px;padding:8px 16px;--c:#7e57c2}
 .row{display:flex;gap:12px;width:100%}.row .btn{width:50%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px;width:100%}
@@ -207,9 +207,11 @@ function openInChrome(){if(IS_IOS){toast("دوس على ⋮ فوق واختار 
 try{const u=new URL(location.href);location.href="intent://"+u.host+u.pathname+u.search+u.hash+"#Intent;scheme=https;package=com.android.chrome;end"}catch(e){toast("افتح اللعبة من متصفح كروم عشان تسمع الصوت 🔊")}}
 const iabBanner=()=>INAPP?`<div class="iab"><div class="t">🔊 الصوت مش شغال؟<br>متصفح الماسنجر بيقفل الصوت — افتح اللعبة في كروم عشان تسمع صوت الطفل 👶</div><button class="btn" onclick="openInChrome()">🌐 افتح في كروم</button></div>`:"";
 // ===== منع تداخل الصوت: تشغيل واحد بس في كل مرة — أي دوسة «اسمع» أثناء التشغيل بتتجاهل لحد ما يخلص =====
-let PLAYING=false,playWatch=null;
-const stopPlaying=()=>{PLAYING=false;document.body.classList.remove("playing");if(playWatch){clearTimeout(playWatch);playWatch=null}};
-const setPlaying=()=>{PLAYING=true;document.body.classList.add("playing");if(playWatch)clearTimeout(playWatch);playWatch=setTimeout(stopPlaying,30000)};
+let PLAYING=false,playWatch=null,playBtn=null,lastTap=null,lastTapT=0;
+// نتتبع آخر زرار اتداس عليه عشان حالة «بيتكلم» تظهر عليه هو بس، مش على كل الزراير
+addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest(".btn"):null;if(b){lastTap=b;lastTapT=Date.now()}},true);
+const stopPlaying=()=>{PLAYING=false;if(playBtn){playBtn.classList.remove("playing");playBtn=null}if(playWatch){clearTimeout(playWatch);playWatch=null}};
+const setPlaying=()=>{PLAYING=true;if(lastTap&&Date.now()-lastTapT<1000&&document.contains(lastTap)){playBtn=lastTap;playBtn.classList.add("playing")}if(playWatch)clearTimeout(playWatch);playWatch=setTimeout(stopPlaying,30000)};
 function playClip(src,onFail){if(PLAYING)return false;let done=false;const fail=()=>{if(done)return;done=true;stopPlaying();if(onFail)onFail()};try{const a=new Audio(src);setPlaying();a.onended=()=>{if(done)return;done=true;stopPlaying()};a.onerror=fail;const p=a.play();if(p)p.catch(fail);return true}catch(e){fail();return false}}
 function speak(text,lg){if(PLAYING)return;try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
  u.onend=stopPlaying;u.onerror=stopPlaying;setPlaying();
