@@ -43,8 +43,8 @@ background:var(--c,#1e88e5);box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transf
 .opts{display:grid;gap:14px;width:100%}.c3{grid-template-columns:repeat(3,1fr)}.c2{grid-template-columns:repeat(2,1fr)}
 .opt{background:#fff;border:5px solid #ffb74d;border-radius:26px;min-height:110px;font:inherit;font-weight:800;font-size:clamp(32px,9.5vw,54px);color:var(--ink);cursor:pointer;box-shadow:0 7px 0 #0002;padding:6px}
 .opt:active{transform:translateY(5px)}
-.opt.ok{background:#a5d6a7;border-color:#2e7d32;animation:pop .5s}
-.opt.bad{background:#ef9a9a;border-color:#c62828;animation:sh .4s}
+.opt.ok{background:#a5d6a7!important;border-color:#2e7d32!important;animation:pop .5s}
+.opt.bad{background:#ef9a9a!important;border-color:#c62828!important;animation:sh .4s}
 @keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .tile{width:clamp(58px,17vw,84px);height:clamp(66px,19vw,94px);border-radius:18px;border:4px solid #f9a825;background:#fff59d;color:var(--ink);font:inherit;font-weight:800;font-size:clamp(34px,10vw,50px);box-shadow:0 5px 0 #0002}
@@ -67,6 +67,8 @@ table{width:100%;background:#fff;border-radius:18px;border-collapse:collapse;fon
 #app.en .word,#app.en .opt{text-transform:capitalize}#app.en .tiles{direction:ltr}footer{position:relative;z-index:1;text-align:center;font-weight:800;font-size:15px;color:#01579b;padding:14px 10px max(18px,env(safe-area-inset-bottom));line-height:1.8}footer b{color:#c62828}
 .cand{font:inherit;font-weight:800;font-size:20px;border:3px solid #90a4ae;background:#fff;color:var(--ink);border-radius:14px;padding:8px 12px;margin:4px;direction:ltr;cursor:pointer}.cand.on{background:#a5d6a7;border-color:#2e7d32}
 .mini{font-size:.55em;font-weight:600;display:block}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:2px solid #eee;font-weight:800;font-size:clamp(19px,5.5vw,25px);text-align:right}
+.setrow .btn.sm{flex-shrink:0}
 
 /* ===== أنيميشن للأطفال ===== */
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
@@ -174,11 +176,15 @@ function applyTheme(){document.body.classList.toggle("dark",THEME=="dark");const
 function toggleTheme(){THEME=THEME=="dark"?"light":"dark";try{localStorage.setItem(THEME_KEY,THEME)}catch(e){}applyTheme()}
 const themeBtn=()=>`<button class="btn sm" data-tbtn style="--c:#37474f" onclick="toggleTheme()" title="${THEME=="dark"?"الوضع النهاري":"الوضع الليلي"}" aria-label="${THEME=="dark"?"الوضع النهاري":"الوضع الليلي"}">${THEME=="dark"?"☀️":"🌙"}</button>`;
 applyTheme();
+// ===== الإعدادات: كتم الأصوات — بتتحفظ على الجهاز =====
+const SET_KEY="harf-set";let SET={muteAll:false,muteFb:false};
+try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY))||{})}catch(e){}
+const saveSet=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}};
 
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const rnd=a=>a[Math.random()*a.length|0];
-let ac;function tone(f,d,t="sine"){try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-const good=()=>{new Audio("assets/right.mp3").play().catch(()=>{tone(660,.15);setTimeout(()=>tone(880,.25),150)})},badS=()=>{new Audio("assets/wrong.mp3").play().catch(()=>tone(180,.3,"square"))};
+let ac;function tone(f,d,t="sine"){if(SET.muteAll)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const good=()=>{if(SET.muteAll||SET.muteFb)return;new Audio("assets/right.mp3").play().catch(()=>{tone(660,.15);setTimeout(()=>tone(880,.25),150)})},badS=()=>{if(SET.muteAll||SET.muteFb)return;new Audio("assets/wrong.mp3").play().catch(()=>tone(180,.3,"square"))};
 // سرعة النطق (1 = عادي، كل ما يقلّ يبقى أبطأ) وتأخير بسيط قبل النطق بالملي ثانية
 const RATE={"en-US":.5,"ar-SA":.8,"ar-EG":.85},DELAY={"en-US":400,"ar-SA":0};
 // ===== النطق الفصيح الصحيح: التشكيل يخلي صوت الجهاز ينطق الكلمة صح =====
@@ -212,8 +218,8 @@ let PLAYING=false,playWatch=null,playBtn=null,lastTap=null,lastTapT=0;
 addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest(".btn"):null;if(b){lastTap=b;lastTapT=Date.now()}},true);
 const stopPlaying=()=>{PLAYING=false;if(playBtn){playBtn.classList.remove("playing");playBtn=null}if(playWatch){clearTimeout(playWatch);playWatch=null}};
 const setPlaying=()=>{PLAYING=true;if(lastTap&&Date.now()-lastTapT<1000&&document.contains(lastTap)){playBtn=lastTap;playBtn.classList.add("playing")}if(playWatch)clearTimeout(playWatch);playWatch=setTimeout(stopPlaying,30000)};
-function playClip(src,onFail){if(PLAYING)return false;let done=false;const fail=()=>{if(done)return;done=true;stopPlaying();if(onFail)onFail()};try{const a=new Audio(src);setPlaying();a.onended=()=>{if(done)return;done=true;stopPlaying()};a.onerror=fail;const p=a.play();if(p)p.catch(fail);return true}catch(e){fail();return false}}
-function speak(text,lg){if(PLAYING)return;try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
+function playClip(src,onFail){if(SET.muteAll)return false;if(PLAYING)return false;let done=false;const fail=()=>{if(done)return;done=true;stopPlaying();if(onFail)onFail()};try{const a=new Audio(src);setPlaying();a.onended=()=>{if(done)return;done=true;stopPlaying()};a.onerror=fail;const p=a.play();if(p)p.catch(fail);return true}catch(e){fail();return false}}
+function speak(text,lg){if(SET.muteAll)return;if(PLAYING)return;try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
  u.onend=stopPlaying;u.onerror=stopPlaying;setPlaying();
  if((lg||"").slice(0,2)=="ar"){text=fusha(text);u.text=text;
   if(USE_EG){const ev=egVoice();if(ev){u.lang="ar-EG";u.voice=ev;u.rate=.85;ss.speak(u);return}}
@@ -259,7 +265,7 @@ function inst(){ if(deferred){deferred.prompt();return}
 const instBtn=()=>installed()?"":`<button class="btn sm" style="--c:#00897b" onclick="inst()">📲 ثبّت التطبيق على جهازك</button>`;
 const greet=()=>{const h=new Date().getHours(),g=h<12?"صباح الخير":h<18?"مساء الخير":"مساء النور";return S.played?`${g} يا بطل! معاك ${S.stars} نجمة ⭐ يلا نكمّل!`:`${g}! أنا البومة حكيم 🦉 يلا نتعلم الحروف سوا!`}
 // الصفحة الرئيسية: اختيار اللغة
-const main=()=>{checkBadges();document.body.classList.remove("calm");document.documentElement.dir="rtl";$.className="";$.innerHTML=`<h1>🌈 مغامرة الحروف</h1>
+const main=()=>{checkBadges();document.body.classList.remove("calm");document.documentElement.dir="rtl";$.className="";$.innerHTML=`<div class="top"><span style="flex:1"></span><button class="btn sm" style="--c:#546e7a" onclick="settings()">⚙️ الإعدادات</button>${themeBtn()}</div><h1>🌈 مغامرة الحروف</h1>
 <div class="mas"><b>🦉</b><div class="bub">${greet()}</div></div>
 ${iabBanner()}
 <button class="btn" style="--c:#2e7d32;min-height:78px;font-size:clamp(23px,6.5vw,30px)" onclick="setLang('ar')">📗 تعلّم العربية</button>
@@ -269,10 +275,9 @@ ${iabBanner()}
 <div class="badges">${BD.map(b=>`<span class="bd ${S.badges.includes(b.id)?"":"off"}">${b.ic} ${b.t}</span>`).join("")}</div>
 ${instBtn()}
 <button class="btn sm" style="--c:#546e7a" onclick="parents()">👨‍👩‍👧 ركن الأهل</button>
-<button class="btn sm" style="--c:#ef6c00" onclick="shareGame()">📤 شارك اللعبة مع أصحابك</button>
-${themeBtn()}`};
+<button class="btn sm" style="--c:#ef6c00" onclick="shareGame()">📤 شارك اللعبة مع أصحابك</button>`};
 // قائمة اللغة المختارة
-const home=()=>{checkBadges();document.body.classList.remove("calm");const en=LANG=="en";$.innerHTML=`<div class="top">${back("main()")}<span style="flex:1"></span>${themeBtn()}</div><h1>${en?"📕 تعلّم الإنجليزية":"📗 تعلّم العربية"}</h1>
+const home=()=>{checkBadges();document.body.classList.remove("calm");const en=LANG=="en";$.innerHTML=`<div class="top">${back("main()")}<span style="flex:1"></span><button class="btn sm" style="--c:#546e7a" onclick="settings()">⚙️</button>${themeBtn()}</div><h1>${en?"📕 تعلّم الإنجليزية":"📗 تعلّم العربية"}</h1>
 <button class="btn" style="--c:#43a047" onclick="lvl1()">📚 تعلّم الحروف</button>
 ${Object.entries(GAMES).map(([k,g])=>`<button class="btn" style="--c:${g.c}" onclick="diff('${k}')">${g.ic} ${g.t}</button>`).join("")}
 <button class="btn" style="--c:#ff7043" onclick="ngMenu()">🎮 ألعاب جديدة</button>
@@ -305,7 +310,7 @@ const fb=m=>{const e=document.getElementById("fb");if(e)e.textContent="🦉 "+m}
 function finish(){ if(G.done)return;G.done=true;if(G.first){G.s++;S.stars++;G.run++;S.streakBest=Math.max(S.streakBest,G.run)}save();fb(rnd(PRAISE));boom();checkBadges();
  if(G.kind=="w"){sw(G.cur);setTimeout(good,1500)}else good();setTimeout(()=>{G.q++;next()},3500)}
 function wrongAns(){G.first=false;G.run=0;S.miss[G.cur.l]=(S.miss[G.cur.l]||0)+1;save();badS();fb(rnd(TRY))}
-function pick(btn,ok){ if(G.done||btn.classList.contains("bad"))return;if(ok){btn.classList.add("ok");finish()}else{btn.classList.add("bad");wrongAns()}}
+function pick(btn,ok){ if(G.done||btn.classList.contains("bad"))return;if(ok){btn.classList.add("ok");finish()}else{btn.classList.add("bad");btn.dataset.done="1";wrongAns()}}
 function opts(c,key){const o=sh(G.pool.filter(x=>x.l!==c.l)).slice(0,G.lv.opt-1),ch=sh([c,...o]);
  return `<div class="opts c${G.lv.opt}">${ch.map(x=>`<button class="opt" data-k="${x.l==c.l?1:0}">${x[key]}</button>`).join("")}</div><div class="fb" id="fb"></div>`}
 function bind(){$.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(b,b.dataset.k=="1"))}
@@ -368,7 +373,7 @@ const REL_QUIZ=[
 ["ما أول سورة في القرآن؟",["الإخلاص","الناس","الفاتحة"],2],
 ["ماذا نقول قبل الأكل؟",["الحمد لله","بسم الله","السلام عليكم"],1],
 ["كم عدد أركان الإيمان؟",["5","6","7"],1]];
-const religion=()=>{checkBadges();document.body.classList.add("calm");document.documentElement.dir="rtl";$.className="";$.innerHTML=`<div class="top">${back("main()")}<span style="flex:1"></span>${themeBtn()}</div><h1>🕌 تعاليم دينية</h1>
+const religion=()=>{checkBadges();document.body.classList.add("calm");document.documentElement.dir="rtl";$.className="";$.innerHTML=`<div class="top">${back("main()")}<span style="flex:1"></span><button class="btn sm" style="--c:#546e7a" onclick="settings()">⚙️</button>${themeBtn()}</div><h1>🕌 تعاليم دينية</h1>
 <div class="mas"><b>🌙</b><div class="bub">يلا نتعلم ديننا الجميل يا بطل! 🕌</div></div>
 <button class="btn" style="--c:#00695c" onclick="relList('islam')">🕌 أركان الإسلام الخمسة</button>
 <button class="btn" style="--c:#00897b" onclick="relList('iman')">💚 أركان الإيمان الستة</button>
@@ -395,7 +400,7 @@ const relQ=()=>{ if(RQ.q>=REL_QUIZ.length){const ok=RQ.s>=4;if(ok&&!S.deenDone){
  $.innerHTML=`<div class="top">${back("religion()")}<div class="prog"><i style="width:${RQ.q/REL_QUIZ.length*100}%"></i></div><span class="stars">⭐ ${RQ.s}</span></div>
  <div class="card"><span class="rel-ic">🤔</span><div class="rel-title">${q}</div></div>
  <div class="opts">${opts.map((o,i)=>`<button class="opt" onclick="relAns(this,${i==ans})">${o}</button>`).join("")}</div><div class="fb" id="fb"></div>`};
-const relAns=(b,ok)=>{ if(ok){b.classList.add("ok");RQ.s++;good();boom();fb(rnd(PRAISE));setTimeout(()=>{RQ.q++;relQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))} };
+const relAns=(b,ok)=>{ if(b.dataset.done)return; if(ok){b.classList.add("ok");b.dataset.done="1";b.closest(".opts").querySelectorAll(".opt").forEach(o=>o.dataset.done="1");RQ.s++;good();boom();fb(rnd(PRAISE));setTimeout(()=>{RQ.q++;relQ()},1600)}else{b.classList.add("bad");b.dataset.done="1";badS();fb(rnd(TRY))} };
 
 
 // ===== ألعاب جديدة: ألوان وأرقام وذاكرة وأشكال وحيوانات ومين المختلف ورسم =====
@@ -425,7 +430,7 @@ function ngColorsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngColorsPlay()","ngMenu()");retur
  <button class="btn sm" style="--c:#ef6c00" onclick="speak('${nm}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the color":"اسمع اسم اللون"}</button></div>
  <div class="opts c3">${opts.map(c=>`<button class="opt" style="background:${c[2]};min-height:110px" data-ok="${c===ans?1:0}" onclick="ngPickColor(this)">&nbsp;</button>`).join("")}</div><div class="fb" id="fb"></div>`;
  speak(nm,LANG=="en"?"en-US":"ar-SA")}
-function ngPickColor(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngColorsQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+function ngPickColor(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";b.closest(".opts").querySelectorAll(".opt").forEach(o=>o.dataset.done="1");NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngColorsQ()},1600)}else{b.classList.add("bad");b.dataset.done="1";badS();fb(rnd(TRY))}}
 // ----- العد والأرقام -----
 const NUMS=[["واحد","one",1],["اثنان","two",2],["ثلاثة","three",3],["أربعة","four",4],["خمسة","five",5],["ستة","six",6],["سبعة","seven",7],["ثمانية","eight",8],["تسعة","nine",9],["عشرة","ten",10]];
 const nName=n=>LANG=="en"?n[1]:n[0];
@@ -440,7 +445,7 @@ function ngNumsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngNumsPlay()","ngMenu()");return}
  <div class="card"><div class="emrow">${[...em.repeat(n)].map(e=>`<span>${e}</span>`).join("")}</div><div class="word">${LANG=="en"?"How many?":"كم واحدة؟"} 🤔</div>
  <button class="btn sm" style="--c:#ef6c00" onclick="speak('${LANG=="en"?"How many?":"كم واحدة؟"}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the question":"اسمع السؤال"}</button></div>
  <div class="opts c3">${opts.map(x=>`<button class="opt" data-ok="${x==n?1:0}" onclick="ngPickNum(this)">${x}</button>`).join("")}</div><div class="fb" id="fb"></div>`}
-function ngPickNum(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngNumsQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+function ngPickNum(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";b.closest(".opts").querySelectorAll(".opt").forEach(o=>o.dataset.done="1");NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngNumsQ()},1600)}else{b.classList.add("bad");b.dataset.done="1";badS();fb(rnd(TRY))}}
 // ----- لعبة الذاكرة -----
 const MEM_EM=["🐶","🐱","🦁","🐰","🍎","🍇","⚽","🌻"];
 function ngMemory(){NG={deck:sh([...MEM_EM,...MEM_EM]),open:[],done:[],moves:0,lock:false};
@@ -467,7 +472,7 @@ function ngShapesQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngShapesPlay()","ngMenu()");retur
  <button class="btn sm" style="--c:#ef6c00" onclick="speak('${nm}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the name":"اسمع اسم الشكل"}</button></div>
  <div class="opts c3">${opts.map(s=>`<button class="opt" style="min-height:110px;font-size:clamp(44px,13vw,64px)" data-ok="${s===ans?1:0}" onclick="ngPickShape(this)">${s[2]}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
  speak(nm,LANG=="en"?"en-US":"ar-SA")}
-function ngPickShape(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngShapesQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+function ngPickShape(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";b.closest(".opts").querySelectorAll(".opt").forEach(o=>o.dataset.done="1");NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngShapesQ()},1600)}else{b.classList.add("bad");b.dataset.done="1";badS();fb(rnd(TRY))}}
 // ----- الحيوانات -----
 const ANIMALS=[["كلب","dog","🐶"],["قطة","cat","🐱"],["أسد","lion","🦁"],["عصفور","bird","🐦"],["سمكة","fish","🐟"],["أرنب","rabbit","🐰"],["حصان","horse","🐴"],["بطة","duck","🦆"],["فيل","elephant","🐘"],["قرد","monkey","🐒"],["زرافة","giraffe","🦒"],["بقرة","cow","🐄"]];
 const anName=a=>LANG=="en"?a[1]:a[0];
@@ -483,7 +488,7 @@ function ngAnimalsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngAnimalsPlay()","ngMenu()");ret
  <button class="btn sm" style="--c:#ef6c00" onclick="say('${nm}','${nm}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the name":"اسمع اسم الحيوان"}</button></div>
  <div class="opts c3">${opts.map(a=>`<button class="opt" style="min-height:110px;font-size:clamp(44px,13vw,64px)" data-ok="${a===ans?1:0}" onclick="ngPickAnimal(this)">${a[2]}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
  say(nm,nm,LANG=="en"?"en-US":"ar-SA")}
-function ngPickAnimal(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngAnimalsQ()},1600)}else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+function ngPickAnimal(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";b.closest(".opts").querySelectorAll(".opt").forEach(o=>o.dataset.done="1");NG.s++;S.stars++;save();good();fb(rnd(PRAISE));setTimeout(()=>{NG.q++;ngAnimalsQ()},1600)}else{b.classList.add("bad");b.dataset.done="1";badS();fb(rnd(TRY))}}
 // ----- مين المختلف؟ -----
 const ODD_SETS=[
  {items:["🐶","🐱","🐰","🍎"],odd:3,why:["التفاحة فاكهة، والباقي حيوانات!","The apple is a fruit, the others are animals!"]},
@@ -503,8 +508,8 @@ function ngOddQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngOdd()","ngMenu()");return}
  <div class="card"><div class="word">${LANG=="en"?"Which one is different?":"مين المختلف؟"} 🔍</div></div>
  <div class="opts c2">${disp.map(i=>`<button class="opt" style="min-height:120px;font-size:clamp(48px,14vw,72px)" data-ok="${i==set.odd?1:0}" onclick="ngPickOdd(this)">${set.items[i]}</button>`).join("")}</div><div class="fb" id="fb"></div>`}
 function ngPickOdd(b){if(b.dataset.done)return;const set=NG.sets[NG.q];
- if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";NG.s++;S.stars++;save();good();fb(LANG=="en"?set.why[1]:set.why[0]);setTimeout(()=>{NG.q++;ngOddQ()},2200)}
- else{b.classList.add("bad");badS();fb(rnd(TRY))}}
+ if(b.dataset.ok=="1"){b.classList.add("ok");b.dataset.done="1";b.closest(".opts").querySelectorAll(".opt").forEach(o=>o.dataset.done="1");NG.s++;S.stars++;save();good();fb(LANG=="en"?set.why[1]:set.why[0]);setTimeout(()=>{NG.q++;ngOddQ()},2200)}
+ else{b.classList.add("bad");b.dataset.done="1";badS();fb(rnd(TRY))}}
 // ----- رسم وتلوين -----
 const DRAW_COLORS=["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa","#ec407a","#795548","#37474f"];
 function ngDraw(){NG={color:"#e53935"};
@@ -536,8 +541,35 @@ function parents(){const a=2+Math.random()*7|0,b=2+Math.random()*7|0;if(prompt(`
  <div class="card"><div class="word">أكتر حروف محتاجة تدريب</div>${m.length?`<table>${m.map(([l,n])=>`<tr><td style="font-size:36px">${l}</td><td>${([...LA,...LE].find(x=>x.l==l)||{}).w}</td><td>${n} مرة</td></tr>`).join("")}</table>`:"<p>لسه مفيش أخطاء 👏</p>"}</div>
  <p class="sub">التطبيق بدون إعلانات، والبيانات محفوظة على هذا الجهاز فقط.</p>
  <button class="btn sm" style="--c:#c62828" onclick="if(confirm('مسح كل التقدّم؟')){localStorage.removeItem(KEY);location.reload()}">🗑 مسح التقدّم</button>`}
+
+// ===== الإعدادات =====
+function settings(){
+ $.innerHTML=`<div class="top">${back("main()")}</div><h1>⚙️ الإعدادات</h1>
+ <div class="card" style="text-align:right">
+  <div class="setrow"><span>🔊 كتم كل الأصوات</span><button class="btn sm" id="setMuteAll" onclick="tglMuteAll()">${SET.muteAll?"🔇 مكتوم":"🔊 شغّال"}</button></div>
+  <div class="setrow"><span>🔕 كتم صوت الإجابة الصحيحة والخاطئة</span><button class="btn sm" id="setMuteFb" onclick="tglMuteFb()">${SET.muteFb?"🔇 مكتوم":"🔊 شغّال"}</button></div>
+  <div class="setrow"><span>🌙 المظهر</span><button class="btn sm" id="setTheme" onclick="tglTheme()">${THEME=="dark"?"☀️ نهاري":"🌙 ليلي"}</button></div>
+  <div class="setrow" style="border-bottom:0"><span>💛 دعمنا</span><button class="btn sm" style="--c:#ef6c00" onclick="support()">لو حابب تدعمنا</button></div>
+ </div>
+ <p class="rel-note">الإعدادات بتتحفظ على جهازك بس.</p>`;
+}
+function tglMuteAll(){SET.muteAll=!SET.muteAll;saveSet();const b=document.getElementById("setMuteAll");if(b)b.textContent=SET.muteAll?"🔇 مكتوم":"🔊 شغّال"}
+function tglMuteFb(){SET.muteFb=!SET.muteFb;saveSet();const b=document.getElementById("setMuteFb");if(b)b.textContent=SET.muteFb?"🔇 مكتوم":"🔊 شغّال"}
+function tglTheme(){toggleTheme();const b=document.getElementById("setTheme");if(b)b.textContent=THEME=="dark"?"☀️ نهاري":"🌙 ليلي"}
+// ===== لو حابب تدعمنا =====
+function support(){
+ $.innerHTML=`<div class="top">${back("settings()")}</div><h1>💛 لو حابب تدعمنا</h1>
+ <div class="card"><span class="rel-ic">🌈</span><div class="rel-title">شكراً إنك بتلعب معانا!</div>
+ <p class="rel-note">لعبة مغامرة الحروف مجانية وبدون إعلانات. لو حابب تدعمنا عشان نكمل ونضيف ألعاب جديدة، تقدر تبعت أي مبلغ على الرقم ده من إنستا باي أو فودافون كاش:</p>
+ <div class="word" dir="ltr" style="letter-spacing:2px">01068293444</div>
+ <button class="btn" style="--c:#43a047" onclick="copyNum()">📋 انسخ الرقم</button>
+ <p class="rel-note">ابعت على الرقم ده من إنستا باي أو فودافون كاش — شكراً لدعمك! 💛</p></div>`;
+}
+function copyNum(){const n="01068293444";const done=()=>toast("✅ تم نسخ الرقم");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(n).then(done).catch(()=>copyFb(n))}else copyFb(n)}
+function copyFb(n){try{const t=document.createElement("textarea");t.value=n;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("✅ تم نسخ الرقم")}catch(e){toast("الرقم: "+n)}}
+
 // ===== زرار الرجوع بتاع الموبايل: يرجّع للصفحة اللي قبلها بدل ما يخرج من التطبيق =====
-const NAV_FNS=/^(main|home|setLang|religion|relList|relDuas|relSurahs|relSurah|relNames|relQuiz|diff|groups|lvl1|tune|start|ngMenu|ngColors|ngColorsPlay|ngNums|ngNumsPlay|ngMemory|ngShapes|ngShapesPlay|ngAnimals|ngAnimalsPlay|ngOdd|ngDraw)\(/;
+const NAV_FNS=/^(main|home|setLang|religion|relList|relDuas|relSurahs|relSurah|relNames|relQuiz|diff|groups|lvl1|tune|start|ngMenu|ngColors|ngColorsPlay|ngNums|ngNumsPlay|ngMemory|ngShapes|ngShapesPlay|ngAnimals|ngAnimalsPlay|ngOdd|ngDraw|settings|support)\(/;
 let NAV_STACK=["main()"];
 document.addEventListener("click",e=>{
   const t=e.target&&e.target.closest?e.target.closest("[onclick]"):null;
