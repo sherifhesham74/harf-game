@@ -156,6 +156,7 @@ html,body{overflow-x:hidden}
 <footer>© 2026 مغامرة الحروف — جميع الحقوق محفوظة<br>Designed by <b>شريف هشام</b><br><a href="privacy" style="color:#fff;text-decoration:underline">سياسة الخصوصية</a></footer>
 <script src="voice-rel.js"></script>
 <script src="voice-game.js"></script>
+<script src="voice-new.js"></script>
 <script>
 const LA=[
 ["أ","أرنب","🐰","arnb","ارنب"],["ب","بطة","🦆","duck"],["ت","تفاحة","🍎","apple"],["ث","ثعبان","🐍","snake"],
@@ -218,8 +219,10 @@ let PLAYING=false,playWatch=null,playBtn=null,lastTap=null,lastTapT=0;
 addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest(".btn"):null;if(b){lastTap=b;lastTapT=Date.now()}},true);
 const stopPlaying=()=>{PLAYING=false;if(playBtn){playBtn.classList.remove("playing");playBtn=null}if(playWatch){clearTimeout(playWatch);playWatch=null}};
 const setPlaying=()=>{PLAYING=true;if(lastTap&&Date.now()-lastTapT<1000&&document.contains(lastTap)){playBtn=lastTap;playBtn.classList.add("playing")}if(playWatch)clearTimeout(playWatch);playWatch=setTimeout(stopPlaying,30000)};
-function playClip(src,onFail){if(SET.muteAll)return false;if(PLAYING)return false;let done=false;const fail=()=>{if(done)return;done=true;stopPlaying();if(onFail)onFail()};try{const a=new Audio(src);setPlaying();a.onended=()=>{if(done)return;done=true;stopPlaying()};a.onerror=fail;const p=a.play();if(p)p.catch(fail);return true}catch(e){fail();return false}}
-function speak(text,lg){if(SET.muteAll)return;if(PLAYING)return;try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
+function playClip(src,onFail,onEnd){if(SET.muteAll)return false;if(PLAYING)return false;let done=false;const fail=()=>{if(done)return;done=true;stopPlaying();if(onFail)onFail()};try{const a=new Audio(src);setPlaying();a.onended=()=>{if(done)return;done=true;stopPlaying();if(onEnd)onEnd()};a.onerror=fail;const p=a.play();if(p)p.catch(fail);return true}catch(e){fail();return false}}
+// تشغيل مقاطع متتالية (لأسئلة الجمع/الطرح وسؤال «تبدأ بحرف إيه؟») — مقطع ورا مقطع من غير تداخل
+function playSeq(srcs,fallback){if(SET.muteAll||PLAYING)return;let i=0;const nx=()=>{if(i>=srcs.length)return;const s=srcs[i++];if(!s){nx();return}if(!playClip(s,()=>{if(fallback)fallback()},nx)){if(fallback)fallback()}};nx()}
+function speak(text,lg){if(SET.muteAll)return;if(PLAYING)return;try{const N=window.NEW_VOICE;if(N&&N[text]&&playClip(N[text]))return}catch(e){}try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(text);
  u.onend=stopPlaying;u.onerror=stopPlaying;setPlaying();
  if((lg||"").slice(0,2)=="ar"){text=fusha(text);u.text=text;
   if(USE_EG){const ev=egVoice();if(ev){u.lang="ar-EG";u.voice=ev;u.rate=.85;ss.speak(u);return}}
@@ -316,13 +319,15 @@ function opts(c,key){const o=sh(G.pool.filter(x=>x.l!==c.l)).slice(0,G.lv.opt-1)
 function bind(){$.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(b,b.dataset.k=="1"))}
 // ===== أسئلة التمارين: النطق بس لما الطفل يدوس «اسمع السؤال»، والتنقل يدوي بزرّي السابق/التالي =====
 function qSayQ(ar,en){speak(LANG=="en"?en:ar,LANG=="en"?"en-US":"ar-SA")}
+// سؤال «ما الحرف الأول؟»: نطق الكلمة (مقطع مسجل) وبعدها «تبدأ بحرف إيه؟»
+function qSayF(){const c=G.cur;let wsrc=null;try{if(LANG=="en"){const N=window.NEW_VOICE;wsrc=N&&N[c.w]}else{const wi=GAME_WORDS.indexOf(c.w);if(wi>=0){const Gv=window.GAME_VOICE||(typeof GAME_VOICE!=="undefined"?GAME_VOICE:null);wsrc=Gv&&Gv["W"+wi]}}}catch(e){}const frag=(window.NEW_VOICE||{})[LANG=="en"?"What letter does it start with?":"تبدأ بحرف إيه؟"];const seq=[wsrc,frag].filter(Boolean);if(seq.length)playSeq(seq,()=>qSayQ(G.qAr,G.qEn));else qSayQ(G.qAr,G.qEn)}
 function qNav(){const done=G.done||G.ans[G.q];if(G.q==0&&!done)return "";const prev=G.q>0?`<button class="btn" onclick="qPrev()">⏮️ السابق</button>`:`<span style="flex:1"></span>`;const next=done?`<button class="btn" onclick="qNext()">التالي ⏭️</button>`:"";return `<div class="row">${prev}${next}</div>`}
 function qNext(){G.q++;next()}
 function qPrev(){if(G.q>0){G.q--;next()}}
 function markAns(){if(!G.ans[G.q])return;G.done=true;$.querySelectorAll(".opt").forEach(o=>{o.dataset.done="1";if(o.dataset.k=="1")o.classList.add("ok")})}
 function render(){const c=G.cur;
  if(G.kind=="w"){G.qAr="ما اسم هذه الصورة؟";G.qEn="What is the name of this picture?";$.innerHTML=`${head()}<div class="card">${pic(c)}<div class="word">ما اسم هذه الصورة؟ 🤔</div><button class="btn sm" style="--c:#ef6c00" onclick="qSayQ(G.qAr,G.qEn)">🔊 ${LANG=="en"?"Hear the question":"اسمع السؤال"}</button></div>${opts(c,"w")}${qNav()}`;bind();markAns();return}
- if(G.kind=="f"){G.qAr=c.w+" تبدأ بحرف إيه؟";G.qEn="What letter does "+c.w+" start with?";$.innerHTML=`${head()}<div class="card">${pic(c)}<div class="word">${LANG=="en"?`<span dir="ltr">${c.w}</span> تبدأ بحرف…؟ 🤔`:`${c.w} تبدأ بحرف…؟ 🤔`}</div><button class="btn sm" style="--c:#ef6c00" onclick="qSayQ(G.qAr,G.qEn)">🔊 ${LANG=="en"?"Hear the question":"اسمع السؤال"}</button></div>${opts(c,"l")}${qNav()}`;bind();markAns();return}
+ if(G.kind=="f"){G.qAr=c.w+" تبدأ بحرف إيه؟";G.qEn="What letter does "+c.w+" start with?";$.innerHTML=`${head()}<div class="card">${pic(c)}<div class="word">${LANG=="en"?`<span dir="ltr">${c.w}</span> تبدأ بحرف…؟ 🤔`:`${c.w} تبدأ بحرف…؟ 🤔`}</div><button class="btn sm" style="--c:#ef6c00" onclick="qSayF()">🔊 ${LANG=="en"?"Hear the question":"اسمع السؤال"}</button></div>${opts(c,"l")}${qNav()}`;bind();markAns();return}
  if(G.kind=="s"){$.innerHTML=`${head()}<div class="card"><div class="letter">🔊</div><button class="btn" style="--c:#ef6c00" id="pl">▶ اسمع الحرف</button><div class="word">أي حرف سمعت؟ 🤔</div></div>${opts(c,"l")}${qNav()}`;bind();markAns();document.getElementById("pl").onclick=()=>sl(c);return}
  const w=[...c.w];G.qAr="رتّب حروف الكلمة";G.qEn="Arrange the letters of the word";
  if(G.ans[G.q]){G.t=w;G.sl=w.map((_,i)=>i);G.done=true;scr();return}
@@ -531,6 +536,8 @@ const MATH_EM=["🍎","⭐","⚽","🐱","🌻","🍓","🎈","🐶"];
 const mNum=n=>nName(NUMS[n-1]);
 const mRow=(em,n)=>[...em.repeat(n)].map(e=>`<span>${e}</span>`).join("");
 function mDist(c){return sh([c-2,c-1,c+1,c+2,0,1,2,3,4,5,6,7,8,9,10].filter(x=>x>=0&&x<=10&&x!==c)).slice(0,2)}
+// سؤال الجمع/الطرح: نطق مركّب من مقاطع مسجلة (رقم + العملية + رقم + «يساوي كام؟»)
+function mSayQ(a,op,b){const na=mNum(a),nb=mNum(b);const q=LANG=="en"?(op=="add"?na+" plus "+nb+" equals how many?":na+" minus "+nb+" equals how many?"):(op=="add"?na+" زائد "+nb+" يساوي كام؟":na+" ناقص "+nb+" يساوي كام؟");const N=window.NEW_VOICE||{};const seq=[N[na],N[LANG=="en"?(op=="add"?"plus":"minus"):(op=="add"?"زائد":"ناقص")],N[nb],N[LANG=="en"?"equals how many?":"يساوي كام؟"]];if(seq.every(Boolean))playSeq(seq,()=>speak(q,LANG=="en"?"en-US":"ar-SA"));else speak(q,LANG=="en"?"en-US":"ar-SA")}
 const mEx=(tAr,tEn,ar,en)=>`<button class="opt" style="font-size:clamp(26px,7.5vw,40px)" onclick="speak('${LANG=="en"?en:ar}','${LANG=="en"?"en-US":"ar-SA"}')">${LANG=="en"?tEn:tAr}</button>`;
 function mathMenu(){$.innerHTML=`<div class="top">${back("main()")}</div><h1>${LANG=="en"?"Learn Math":"تعلّم الرياضيات"}</h1><div class="sub">${LANG=="en"?"Pick a math lesson!":"اختار درس يا بطل!"}</div>
 <button class="btn" style="--c:#1e88e5" onclick="ngNums()">🔢 ${LANG=="en"?"Counting & Numbers":"العد والأرقام"}</button>
@@ -545,10 +552,10 @@ function ngAddPlay(){NG={q:0,s:0};ngAddQ()}
 function ngAddQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngAddPlay()","mathMenu()",null,"تعلّم الرياضيات");return}
  NG.hist=NG.hist||{};let h=NG.hist[NG.q];if(!h){const a=1+Math.random()*5|0,b=1+Math.random()*(10-a)|0;h={a,b,ans:a+b,em:rnd(MATH_EM),opts:sh([a+b,...mDist(a+b)])};NG.hist[NG.q]=h}
  const a=h.a,b=h.b,ans=h.ans,em=h.em,opts=h.opts;
- const qAr=mNum(a)+" زائد "+mNum(b)+" يساوي كام؟",qEn=mNum(a)+" plus "+mNum(b)+" equals how many?";
+ 
  $.innerHTML=`<div class="top">${back("ngAdd()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
  <div class="card"><div class="emrow">${mRow(em,a)}</div><div class="word">+</div><div class="emrow">${mRow(em,b)}</div><div class="word">= ؟</div>
- <button class="btn sm" style="--c:#ef6c00" onclick="speak('${LANG=="en"?qEn:qAr}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the question":"اسمع المسألة"}</button></div>
+ <button class="btn sm" style="--c:#ef6c00" onclick="mSayQ(${a},'add',${b})">🔊 ${LANG=="en"?"Hear the question":"اسمع المسألة"}</button></div>
  <div class="opts c3">${opts.map(x=>`<button class="opt" data-ok="${x==ans?1:0}" onclick="ngPickMath(this,'ngAddQ')">${x}</button>`).join("")}</div><div class="fb" id="fb"></div>${ngNav("ngAddQ")}`;
  ngMarkDone()}
 // ----- الطرح -----
@@ -559,10 +566,10 @@ function ngSubPlay(){NG={q:0,s:0};ngSubQ()}
 function ngSubQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngSubPlay()","mathMenu()",null,"تعلّم الرياضيات");return}
  NG.hist=NG.hist||{};let h=NG.hist[NG.q];if(!h){const a=2+Math.random()*9|0,b=1+Math.random()*(a-1)|0;h={a,b,ans:a-b,em:rnd(MATH_EM),opts:sh([a-b,...mDist(a-b)])};NG.hist[NG.q]=h}
  const a=h.a,b=h.b,ans=h.ans,em=h.em,opts=h.opts;
- const qAr=mNum(a)+" ناقص "+mNum(b)+" يساوي كام؟",qEn=mNum(a)+" minus "+mNum(b)+" equals how many?";
+ 
  $.innerHTML=`<div class="top">${back("ngSub()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
  <div class="card"><div class="emrow">${mRow(em,a)}</div><div class="word">−</div><div class="emrow" style="opacity:.45">${mRow(em,b)}</div><div class="word">= ؟</div>
- <button class="btn sm" style="--c:#ef6c00" onclick="speak('${LANG=="en"?qEn:qAr}','${LANG=="en"?"en-US":"ar-SA"}')">🔊 ${LANG=="en"?"Hear the question":"اسمع المسألة"}</button></div>
+ <button class="btn sm" style="--c:#ef6c00" onclick="mSayQ(${a},'sub',${b})">🔊 ${LANG=="en"?"Hear the question":"اسمع المسألة"}</button></div>
  <div class="opts c3">${opts.map(x=>`<button class="opt" data-ok="${x==ans?1:0}" onclick="ngPickMath(this,'ngSubQ')">${x}</button>`).join("")}</div><div class="fb" id="fb"></div>${ngNav("ngSubQ")}`;
  ngMarkDone()}
 // ----- أكبر وأصغر -----
