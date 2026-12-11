@@ -271,6 +271,7 @@ ${iabBanner()}
 <button class="btn" style="--c:#2e7d32;min-height:78px;font-size:clamp(23px,6.5vw,30px)" onclick="setLang('ar')">📗 تعلّم العربية</button>
 <button class="btn" style="--c:#c62828;min-height:78px;font-size:clamp(23px,6.5vw,30px)" onclick="setLang('en')">📕 تعلّم الإنجليزية</button>
 <button class="btn" style="--c:#00695c;min-height:78px;font-size:clamp(23px,6.5vw,30px)" onclick="religion()">🕌 تعاليم دينية</button>
+<button class="btn" style="--c:#e65100;min-height:78px;font-size:clamp(23px,6.5vw,30px)" onclick="mathMenu()">تعلّم الرياضيات</button>
 <div class="emoji-row"><span>🌙</span><span>⭐</span><span>🕌</span><span>🐰</span><span>🎈</span></div>
 <div class="badges">${BD.map(b=>`<span class="bd ${S.badges.includes(b.id)?"":"off"}">${b.ic} ${b.t}</span>`).join("")}</div>
 ${instBtn()}
@@ -464,11 +465,9 @@ function relPrayerSteps(i){i=i||0;const s=PRAY_STEPS[i],last=i==PRAY_STEPS.lengt
 
 // ===== ألعاب جديدة: ألوان وأرقام وذاكرة وأشكال وحيوانات ومين المختلف ورسم =====
 let NG={};
-function ngEnd(s,total,replay,backFn,msg){$.innerHTML=`<h1>🏆 ${msg||"أحسنت يا بطل!"}</h1><div class="card"><div class="word" style="font-size:70px">⭐</div><p class="word">جمعت ${s} نجمة</p><p class="fb">🦉 ${s>=total?"مذهل! أنت نجم الألعاب 🌟":s>=Math.ceil(total/2)?"شاطر جداً! كمّل وهتبقى الأول 💪":"بداية حلوة! العب تاني وهتتحسن 🌈"}</p></div><button class="btn" style="--c:#43a047" onclick="${replay}">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="${backFn}">🎮 ألعاب جديدة</button>`;boom();checkBadges()}
+function ngEnd(s,total,replay,backFn,msg,lbl){$.innerHTML=`<h1>🏆 ${msg||"أحسنت يا بطل!"}</h1><div class="card"><div class="word" style="font-size:70px">⭐</div><p class="word">جمعت ${s} نجمة</p><p class="fb">🦉 ${s>=total?"مذهل! أنت نجم الألعاب 🌟":s>=Math.ceil(total/2)?"شاطر جداً! كمّل وهتبقى الأول 💪":"بداية حلوة! العب تاني وهتتحسن 🌈"}</p></div><button class="btn" style="--c:#43a047" onclick="${replay}">🔁 العب تاني</button><button class="btn" style="--c:#7e57c2" onclick="${backFn}">${lbl||"🎮 ألعاب جديدة"}</button>`;boom();checkBadges()}
 const ngMenu=()=>{document.body.classList.remove("calm");$.innerHTML=`<div class="top">${back("home()")}</div><h1>🎮 ألعاب جديدة</h1><div class="sub">اختار لعبة يا بطل!</div>
 <button class="btn" style="--c:#e53935" onclick="ngColors()">🎨 الألوان</button>
-<button class="btn" style="--c:#1e88e5" onclick="ngNums()">🔢 العد والأرقام</button>
-<button class="btn" style="--c:#e65100" onclick="ngMath()">➕ الرياضيات</button>
 <button class="btn" style="--c:#8e24aa" onclick="ngMemory()">🧠 لعبة الذاكرة</button>
 <button class="btn" style="--c:#00acc1" onclick="ngShapes()">🔷 الأشكال</button>
 <button class="btn" style="--c:#43a047" onclick="ngAnimals()">🐶 الحيوانات</button>
@@ -494,12 +493,12 @@ function ngPickColor(b){if(b.dataset.done)return;if(b.dataset.ok=="1"){b.classLi
 // ----- العد والأرقام -----
 const NUMS=[["واحد","one",1],["اثنان","two",2],["ثلاثة","three",3],["أربعة","four",4],["خمسة","five",5],["ستة","six",6],["سبعة","seven",7],["ثمانية","eight",8],["تسعة","nine",9],["عشرة","ten",10]];
 const nName=n=>LANG=="en"?n[1]:n[0];
-function ngNums(){$.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>🔢 العد والأرقام</h1><div class="sub">${LANG=="en"?"Tap a number to hear it":"دوس على أي رقم واسمعه"}</div>
+function ngNums(){$.innerHTML=`<div class="top">${back("mathMenu()")}</div><h1>🔢 العد والأرقام</h1><div class="sub">${LANG=="en"?"Tap a number to hear it":"دوس على أي رقم واسمعه"}</div>
 <div class="grid" style="grid-template-columns:repeat(2,1fr)">${NUMS.map((n,i)=>`<button class="opt" style="min-height:90px" onclick="ngSayNum(${i})"><span style="font-size:clamp(40px,12vw,60px)">${n[2]}</span><br><span style="font-size:22px">${nName(n)}</span></button>`).join("")}</div>
 <button class="btn" style="--c:#1e88e5" onclick="ngNumsPlay()">🎮 ${LANG=="en"?"Play: count and pick":"العب: عدّ واختار الرقم الصح"}</button>`}
 function ngSayNum(i){const n=NUMS[i];speak(nName(n),LANG=="en"?"en-US":"ar-SA")}
 function ngNumsPlay(){NG={q:0,s:0};ngNumsQ()}
-function ngNumsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngNumsPlay()","ngMenu()");return}
+function ngNumsQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngNumsPlay()","mathMenu()",null,"تعلّم الرياضيات");return}
  const n=1+Math.random()*8|0,em=rnd(["⭐","🍎","⚽","🐱","🌻"]),opts=sh([n,...sh([1,2,3,4,5,6,7,8,9,10].filter(x=>x!==n)).slice(0,2)]);
  $.innerHTML=`<div class="top">${back("ngNums()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
  <div class="card"><div class="emrow">${[...em.repeat(n)].map(e=>`<span>${e}</span>`).join("")}</div><div class="word">${LANG=="en"?"How many?":"كم واحدة؟"} 🤔</div>
@@ -513,16 +512,17 @@ const mNum=n=>nName(NUMS[n-1]);
 const mRow=(em,n)=>[...em.repeat(n)].map(e=>`<span>${e}</span>`).join("");
 function mDist(c){return sh([c-2,c-1,c+1,c+2,0,1,2,3,4,5,6,7,8,9,10].filter(x=>x>=0&&x<=10&&x!==c)).slice(0,2)}
 const mEx=(tAr,tEn,ar,en)=>`<button class="opt" style="font-size:clamp(26px,7.5vw,40px)" onclick="speak('${LANG=="en"?en:ar}','${LANG=="en"?"en-US":"ar-SA"}')">${LANG=="en"?tEn:tAr}</button>`;
-function ngMath(){$.innerHTML=`<div class="top">${back("ngMenu()")}</div><h1>➕ الرياضيات</h1><div class="sub">${LANG=="en"?"Pick a math game!":"اختار لعبة يا بطل!"}</div>
+function mathMenu(){$.innerHTML=`<div class="top">${back("main()")}</div><h1>${LANG=="en"?"Learn Math":"تعلّم الرياضيات"}</h1><div class="sub">${LANG=="en"?"Pick a math lesson!":"اختار درس يا بطل!"}</div>
+<button class="btn" style="--c:#1e88e5" onclick="ngNums()">🔢 ${LANG=="en"?"Counting & Numbers":"العد والأرقام"}</button>
 <button class="btn" style="--c:#e65100" onclick="ngAdd()">➕ ${LANG=="en"?"Addition":"الجمع"}</button>
 <button class="btn" style="--c:#00897b" onclick="ngSub()">➖ ${LANG=="en"?"Subtraction":"الطرح"}</button>
 <button class="btn" style="--c:#7b1fa2" onclick="ngCmp()">🔢 ${LANG=="en"?"Bigger / Smaller":"أكبر وأصغر"}</button>`}
 // ----- الجمع -----
-function ngAdd(){$.innerHTML=`<div class="top">${back("ngMath()")}</div><h1>➕ الجمع</h1><div class="sub">${LANG=="en"?"Add things together!":"نجمع الأشياء مع بعض!"}</div>
+function ngAdd(){$.innerHTML=`<div class="top">${back("mathMenu()")}</div><h1>➕ الجمع</h1><div class="sub">${LANG=="en"?"Add things together!":"نجمع الأشياء مع بعض!"}</div>
 <div class="opts">${mEx("🍎🍎 + 🍎 = 3","🍎🍎 + 🍎 = 3","اثنان زائد واحد يساوي ثلاثة","two plus one equals three")}${mEx("⭐⭐⭐ + ⭐⭐ = 5","⭐⭐⭐ + ⭐⭐ = 5","ثلاثة زائد اثنان يساوي خمسة","three plus two equals five")}${mEx("⚽ + ⚽⚽⚽ = 4","⚽ + ⚽⚽⚽ = 4","واحد زائد ثلاثة يساوي أربعة","one plus three equals four")}</div>
 <button class="btn" style="--c:#e65100" onclick="ngAddPlay()">🎮 ${LANG=="en"?"Play: add":"العب: اجمع"}</button>`}
 function ngAddPlay(){NG={q:0,s:0};ngAddQ()}
-function ngAddQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngAddPlay()","ngMenu()");return}
+function ngAddQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngAddPlay()","mathMenu()",null,"تعلّم الرياضيات");return}
  const a=1+Math.random()*5|0,b=1+Math.random()*(10-a)|0,ans=a+b,em=rnd(MATH_EM),opts=sh([ans,...mDist(ans)]);
  const qAr=mNum(a)+" زائد "+mNum(b)+" يساوي كام؟",qEn=mNum(a)+" plus "+mNum(b)+" equals how many?";
  $.innerHTML=`<div class="top">${back("ngAdd()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
@@ -531,11 +531,11 @@ function ngAddQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngAddPlay()","ngMenu()");return}
  <div class="opts c3">${opts.map(x=>`<button class="opt" data-ok="${x==ans?1:0}" onclick="ngPickMath(this,'ngAddQ')">${x}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
  speak(LANG=="en"?qEn:qAr,LANG=="en"?"en-US":"ar-SA")}
 // ----- الطرح -----
-function ngSub(){$.innerHTML=`<div class="top">${back("ngMath()")}</div><h1>➖ الطرح</h1><div class="sub">${LANG=="en"?"Take some away!":"نطرح ونشيل!"}</div>
+function ngSub(){$.innerHTML=`<div class="top">${back("mathMenu()")}</div><h1>➖ الطرح</h1><div class="sub">${LANG=="en"?"Take some away!":"نطرح ونشيل!"}</div>
 <div class="opts">${mEx("⭐⭐⭐⭐⭐ − ⭐⭐ = 3","⭐⭐⭐⭐⭐ − ⭐⭐ = 3","خمسة ناقص اثنان يساوي ثلاثة","five minus two equals three")}${mEx("🍎🍎🍎🍎 − 🍎 = 3","🍎🍎🍎🍎 − 🍎 = 3","أربعة ناقص واحد يساوي ثلاثة","four minus one equals three")}${mEx("⚽⚽⚽ − ⚽⚽ = 1","⚽⚽⚽ − ⚽⚽ = 1","ثلاثة ناقص اثنان يساوي واحد","three minus two equals one")}</div>
 <button class="btn" style="--c:#00897b" onclick="ngSubPlay()">🎮 ${LANG=="en"?"Play: subtract":"العب: اطرح"}</button>`}
 function ngSubPlay(){NG={q:0,s:0};ngSubQ()}
-function ngSubQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngSubPlay()","ngMenu()");return}
+function ngSubQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngSubPlay()","mathMenu()",null,"تعلّم الرياضيات");return}
  const a=2+Math.random()*9|0,b=1+Math.random()*(a-1)|0,ans=a-b,em=rnd(MATH_EM),opts=sh([ans,...mDist(ans)]);
  const qAr=mNum(a)+" ناقص "+mNum(b)+" يساوي كام؟",qEn=mNum(a)+" minus "+mNum(b)+" equals how many?";
  $.innerHTML=`<div class="top">${back("ngSub()")}<div class="prog"><i style="width:${NG.q/5*100}%"></i></div><span class="stars">⭐ ${S.stars}</span></div>
@@ -544,11 +544,11 @@ function ngSubQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngSubPlay()","ngMenu()");return}
  <div class="opts c3">${opts.map(x=>`<button class="opt" data-ok="${x==ans?1:0}" onclick="ngPickMath(this,'ngSubQ')">${x}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
  speak(LANG=="en"?qEn:qAr,LANG=="en"?"en-US":"ar-SA")}
 // ----- أكبر وأصغر -----
-function ngCmp(){$.innerHTML=`<div class="top">${back("ngMath()")}</div><h1>🔢 أكبر وأصغر</h1><div class="sub">${LANG=="en"?"Which is bigger?":"مين الأكبر ومين الأصغر؟"}</div>
+function ngCmp(){$.innerHTML=`<div class="top">${back("mathMenu()")}</div><h1>🔢 أكبر وأصغر</h1><div class="sub">${LANG=="en"?"Which is bigger?":"مين الأكبر ومين الأصغر؟"}</div>
 <div class="opts">${mEx("5 ⭐⭐⭐⭐⭐ أكبر من 3 ⭐⭐⭐","5 is bigger than 3","خمسة أكبر من ثلاثة","five is bigger than three")}${mEx("2 🍎🍎 أصغر من 4 🍎🍎🍎🍎","2 is smaller than 4","اثنان أصغر من أربعة","two is smaller than four")}</div>
 <button class="btn" style="--c:#7b1fa2" onclick="ngCmpPlay()">🎮 ${LANG=="en"?"Play: bigger or smaller":"العب: أكبر وأصغر"}</button>`}
 function ngCmpPlay(){NG={q:0,s:0};ngCmpQ()}
-function ngCmpQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngCmpPlay()","ngMenu()");return}
+function ngCmpQ(){if(NG.q>=5){ngEnd(NG.s,5,"ngCmpPlay()","mathMenu()",null,"تعلّم الرياضيات");return}
  let x=1+Math.random()*10|0,y=1+Math.random()*10|0;while(y==x)y=1+Math.random()*10|0;
  const askBig=Math.random()<.5,correct=askBig?Math.max(x,y):Math.min(x,y),em=rnd(MATH_EM);
  const qAr=askBig?"مين الأكبر؟":"مين الأصغر؟",qEn=askBig?"Which is bigger?":"Which is smaller?";
@@ -683,7 +683,7 @@ function copyNum(){const n="01068293444";const done=()=>toast("✅ تم نسخ �
 function copyFb(n){try{const t=document.createElement("textarea");t.value=n;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("✅ تم نسخ الرقم")}catch(e){toast("الرقم: "+n)}}
 
 // ===== زرار الرجوع بتاع الموبايل: يرجّع للصفحة اللي قبلها بدل ما يخرج من التطبيق =====
-const NAV_FNS=/^(main|home|setLang|religion|relList|relDuas|relSurahs|relSurah|relNames|relQuiz|relWudu|relWuduQ|relPrayer|relPrayerSteps|diff|groups|lvl1|tune|start|ngMenu|ngColors|ngColorsPlay|ngNums|ngNumsPlay|ngMemory|ngShapes|ngShapesPlay|ngAnimals|ngAnimalsPlay|ngOdd|ngDraw|ngMath|ngAdd|ngAddPlay|ngSub|ngSubPlay|ngCmp|ngCmpPlay|settings|support)\(/;
+const NAV_FNS=/^(main|home|setLang|religion|relList|relDuas|relSurahs|relSurah|relNames|relQuiz|relWudu|relWuduQ|relPrayer|relPrayerSteps|diff|groups|lvl1|tune|start|ngMenu|ngColors|ngColorsPlay|ngNums|ngNumsPlay|ngMemory|ngShapes|ngShapesPlay|ngAnimals|ngAnimalsPlay|ngOdd|ngDraw|mathMenu|ngAdd|ngAddPlay|ngSub|ngSubPlay|ngCmp|ngCmpPlay|settings|support)\(/;
 let NAV_STACK=["main()"];
 document.addEventListener("click",e=>{
   const t=e.target&&e.target.closest?e.target.closest("[onclick]"):null;
