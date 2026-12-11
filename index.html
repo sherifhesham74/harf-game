@@ -281,8 +281,7 @@ ${instBtn()}
 const home=()=>{checkBadges();document.body.classList.remove("calm");const en=LANG=="en";$.innerHTML=`<div class="top">${back("main()")}<span style="flex:1"></span><button class="btn sm" style="--c:#546e7a" onclick="settings()">⚙️</button>${themeBtn()}</div><h1>${en?"📕 تعلّم الإنجليزية":"📗 تعلّم العربية"}</h1>
 <button class="btn" style="--c:#43a047" onclick="lvl1()">📚 تعلّم الحروف</button>
 ${Object.entries(GAMES).map(([k,g])=>`<button class="btn" style="--c:${g.c}" onclick="diff('${k}')">${g.ic} ${g.t}</button>`).join("")}
-<button class="btn" style="--c:#ff7043" onclick="ngMenu()">🎮 ألعاب جديدة</button>
-${instBtn()}`};
+<button class="btn" style="--c:#ff7043" onclick="ngMenu()">🎮 ألعاب جديدة</button>`};
 const back=(f="home()")=>`<button class="btn sm" data-f="${f}" onclick="goBack(this)">⬅ رجوع</button><button class="btn sm" onclick="main()">🏠 الرئيسية</button>`;
 function stars(k){const b=S.best[k]||0;return b?"⭐".repeat(b)+"☆".repeat(3-b):"☆☆☆"}
 function diff(k){$.innerHTML=`<div class="top">${back()}</div><h1>${GAMES[k].ic} ${GAMES[k].t}</h1><div class="sub">اختر مستواك يا بطل!</div>
